@@ -1,5 +1,7 @@
 # Prototipo Survey Web (mobile)
 
+**Link pubblico (GitHub Pages):** https://danielecapoferri.github.io/newsurveyv1/ · repo: https://github.com/danielecapoferri/newsurveyv1 (pubblica)
+
 Prototipo navigabile del survey mutuo prima/seconda casa, fedele al Figma "Survey Web" (sezione Survey, 2026-12-15).
 Funziona da 375 a 768 px: il layout si allarga, non scala. HTML, CSS e JavaScript, senza niente da installare.
 
@@ -15,7 +17,17 @@ Poi apri http://localhost:8080 nel browser. `serve.py` è un server senza cache:
 - `?reset=1` in fondo all'indirizzo ricomincia da zero (il prototipo ricorda dove eri anche se ricarichi la pagina)
 - `?v=esempio-b` apre una variante (vedi sotto)
 
-## Come si apre dal telefono con ngrok
+## Come si aggiorna il sito pubblico
+
+```bash
+python3 build.py
+git add -A && git commit -m "Descrizione della modifica"
+git push
+```
+
+GitHub Pages ripubblica da solo in 1-2 minuti. Sul telefono basta ricaricare il link (aggiungi `?reset=1` per ripartire da zero).
+
+## Come si apre dal telefono con ngrok (alternativa locale)
 
 ngrok crea un indirizzo pubblico temporaneo (https://…ngrok-free.app) che porta al server acceso sul tuo Mac. Finché il Mac e i due comandi sono accesi, chiunque abbia il link vede il prototipo.
 

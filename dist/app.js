@@ -1566,8 +1566,10 @@ __exp.default = (copy = {}) => (ctx) => {
     // chip "% della casa"
     if (pOk && m) {
       const ltv = m / p;
-      const flag = ltv >= RULES.ltvFew ? '<span class="flag">🚨</span>' : '';
-      mutuo.setChip(`${flag}<b>${Math.round(ltv * 100)}%</b> della casa`);
+      const pct = Math.round(ltv * 100);
+      // emoji d'allarme solo quando il chip mostra esattamente 100% (richiesta Daniele)
+      const flag = pct === 100 ? '<span class="flag">🚨</span>' : '';
+      mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
     } else mutuo.setChip(null);
 
     // toast tassi: solo con prezzo casa valido e nessun errore visibile

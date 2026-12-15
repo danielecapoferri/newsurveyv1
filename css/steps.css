@@ -1,0 +1,71 @@
+/* ============ Finalità ============ */
+.screen.is-finalita {
+  min-height: calc(100dvh - 32px); /* header: 12 + 20 */
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* ============ Final: loader + bottom sheet ============ */
+.screen.is-final {
+  position: relative;
+  min-height: 100dvh;
+  padding: 0;
+  background: linear-gradient(180deg, #fff 0%, #fff 17.523%, #fff 80.753%, #eaf3fa 100%);
+  overflow: hidden;
+}
+.final-bg2 {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #fff 5.209%, #eaf3fa 21.928%);
+  opacity: 0;
+}
+.loader {
+  position: absolute; left: 0; right: 0;
+  top: calc(50% - 32px); transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.loader-head { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.loader-title { font-size: 20px; line-height: 32px; font-weight: 500; text-align: center; opacity: 0; }
+.loader-list { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.loader-row { position: relative; display: flex; align-items: center; gap: 8px; opacity: 0; }
+.row-check { width: 20px; height: 20px; opacity: 0; }
+.row-text { font-size: 14px; line-height: 24px; white-space: nowrap; }
+.row-text.done { color: #6e7781; opacity: 0; }
+.row-text.active { position: absolute; left: 28px; top: 0; color: #57606a; font-weight: 500; }
+.ring { position: absolute; left: 0; top: 2px; width: 20px; height: 20px; }
+.ring-track { position: absolute; left: 1.67px; top: 1.67px; width: 16.667px; height: 16.667px; transform: scale(1.09); }
+.ring-progress { position: absolute; left: 1.67px; top: 1.67px; width: 16.667px; height: 16.667px; overflow: visible; transform: scale(1.09); }
+
+/* Illustrazione (96x96) con la card "stima" e il badge verificato */
+.ill { position: relative; width: 96px; height: 96px; opacity: 0; z-index: 2; }
+.ill-img { position: absolute; inset: 0; overflow: hidden; }
+.ill-img img { position: absolute; height: 158.42%; width: 146.82%; left: -23.76%; top: -29.41%; max-width: none; }
+.ill-card {
+  position: absolute; left: 12.24px; top: 24.31px;
+  width: 25.951px; height: 23.066px; background: #fff;
+  transform: rotate(-3.83deg);
+}
+.ill-card-inner {
+  position: absolute; left: 50%; top: 50%; width: 22.037px; height: 20.609px;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+}
+.ill-pie { width: 14.513px; height: 13.9px; }
+.ill-lines { width: 22.037px; height: 4px; }
+.ill-badge { position: absolute; left: 15.72px; top: -8.26px; width: 20.88px; height: 20px; opacity: 0; transform-origin: 50% 50%; }
+
+.final-sheet {
+  position: absolute; left: 0; right: 0; top: 86px;
+  min-height: calc(100dvh - 86px);
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 24px;
+  transform: translateY(100dvh);
+  z-index: 3;
+}
+.screen.is-final.is-done .final-bg2 { opacity: 1; }
+.screen.is-final.is-done .loader-title,
+.screen.is-final.is-done .loader-list { opacity: 0; }
+.screen.is-final.is-done .ill,
+.screen.is-final.is-done .ill-badge { opacity: 1; }
+.screen.is-final.is-done .final-sheet { transform: none; }

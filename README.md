@@ -1,0 +1,56 @@
+# Prototipo Survey Web (mobile)
+
+Prototipo navigabile del survey mutuo prima/seconda casa, fedele al Figma "Survey Web" (sezione Survey, 2026-12-15).
+Funziona da 375 a 768 px: il layout si allarga, non scala. HTML, CSS e JavaScript, senza niente da installare.
+
+## Come si apre sul Mac
+
+```bash
+cd ~/Desktop/Claude/projects/survey-boost/prototipo-web
+python3 serve.py
+```
+
+Poi apri http://localhost:8080 nel browser. `serve.py` è un server senza cache: il telefono vede sempre l'ultima versione. Per fermarlo: `Ctrl + C` nel Terminale.
+
+- `?reset=1` in fondo all'indirizzo ricomincia da zero (il prototipo ricorda dove eri anche se ricarichi la pagina)
+- `?v=esempio-b` apre una variante (vedi sotto)
+
+## Come si apre dal telefono con ngrok
+
+ngrok crea un indirizzo pubblico temporaneo (https://…ngrok-free.app) che porta al server acceso sul tuo Mac. Finché il Mac e i due comandi sono accesi, chiunque abbia il link vede il prototipo.
+
+**Una volta sola**
+1. Installa ngrok: `brew install ngrok`
+2. Crea un account gratuito su ngrok.com e copia il tuo authtoken dalla dashboard (Getting Started > Your Authtoken)
+3. Collega il token: `ngrok config add-authtoken IL_TUO_TOKEN` (lo scrivi tu nel Terminale, non va salvato in nessun file del progetto)
+
+**Ogni volta**
+1. Terminale 1: avvia il server (vedi sopra, porta 8080)
+2. Terminale 2: `ngrok http 8080`
+3. Copia l'indirizzo `https://…` alla riga *Forwarding* e aprilo dal telefono
+4. La prima volta ngrok mostra una pagina di avviso: tocca *Visit Site*
+5. Per spegnere: `Ctrl + C` in tutti e due i terminali
+
+Con il piano gratuito l'indirizzo cambia a ogni avvio. Se vuoi sempre lo stesso, ngrok dà un dominio fisso gratuito (dashboard > Domains): poi usi `ngrok http --url=IL-TUO-DOMINIO.ngrok-free.app 8080`.
+
+## Come è fatto (per le varianti A/B)
+
+```
+index.html
+css/        tokens.css (colori, raggi, font del DS) · components.css · motion.css · steps.css
+js/core/    router (navigazione + barra) · motion (animazioni d'ingresso) · state · format
+js/components/  textfield, data, telefono, dropdown, selezioni, toast, bottom sheet, marquee banche
+js/steps/   uno file per step, con i testi di default e le regole (es. RULES in progetto.js)
+js/flows/   base.js = flusso del Figma · esempio-b.js = come si fa una variante
+data/comuni.js  8232 comuni da cities.md
+```
+
+**Pacchetto unico (dist/):** `index.html` carica `dist/app.js` e `dist/app.css`, cioè tutto il codice e le immagini in due file. Serve perché ngrok gratuito perde qualche richiesta se sono tante: con i file separati la pagina poteva restare bianca. Dopo ogni modifica al codice si rigenera con `python3 build.py`. `dev.html` carica i file separati, per lo sviluppo in locale.
+
+**Nuova variante:** duplica `js/flows/esempio-b.js`, rinominalo (es. `variante-c.js`), cambia ordine, testi o step, poi apri `?v=variante-c`. Il flusso base non si tocca.
+
+Valori da tarare in un punto solo:
+- velocità e dimensioni dei loghi banche: `MARQUEE` in `js/components/marquee.js`
+- soglie LTV e limiti importi: `RULES` in `js/steps/progetto.js`
+- tempi dell'effetto titolo e della cascata: `TIMING` in `js/core/motion.js`
+- avanzamento barra per step: `progress` in `js/flows/base.js`

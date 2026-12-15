@@ -1,0 +1,28 @@
+import { createState } from './core/state.js';
+import { createRouter } from './core/router.js';
+
+// Variante scelta dall'indirizzo: ?v=base (default) oppure ?v=<nome file in js/flows/>
+const params = new URLSearchParams(location.search);
+const variant = (params.get('v') || 'base').replace(/[^a-z0-9-]/gi, '');
+
+async function boot() {
+  let flow;
+  try {
+    flow = (await import(`./flows/${variant}.js`)).default;
+  } catch (e) {
+    console.warn(`Variante "${variant}" non trovata, uso il flusso base`, e);
+    flow = (await import('./flows/base.js')).default;
+  }
+  const state = createState(flow.id);
+  if (params.get('reset') === '1') {
+    state.reset();
+    params.delete('reset');
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''));
+  }
+  const router = createRouter({ flow, state, mount: document.getElementById('app') });
+  router.start();
+  window.__survey = { flow, state, router }; // comodo per il debug da console
+}
+
+boot();

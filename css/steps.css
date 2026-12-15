@@ -30,9 +30,9 @@
 .row-check { width: 20px; height: 20px; opacity: 0; }
 .row-text { font-size: 14px; line-height: 24px; white-space: nowrap; }
 /* Peso invertito rispetto al Figma (prova richiesta da Daniele): regular mentre carica, medium a riga completata.
-   Figma: done regular #6e7781, active medium. A riga completata colore content/static/main-high. */
-.row-text.done { color: var(--content-main-high); font-weight: 500; opacity: 0; } /* content/static/main-high */
-.row-text.active { position: absolute; left: 28px; top: 0; color: #57606a; font-weight: 400; }
+   Figma: done regular #6e7781, active medium. In caricamento regular main-low, a riga completata medium main-medium. */
+.row-text.done { color: var(--content-main-medium); font-weight: 500; opacity: 0; } /* content/static/main-medium */
+.row-text.active { position: absolute; left: 28px; top: 0; color: var(--content-main-low); font-weight: 400; } /* content/static/main-low */
 .ring { position: absolute; left: 0; top: 2px; width: 20px; height: 20px; }
 .ring-track { position: absolute; left: 1.67px; top: 1.67px; width: 16.667px; height: 16.667px; transform: scale(1.09); }
 .ring-progress { position: absolute; left: 1.67px; top: 1.67px; width: 16.667px; height: 16.667px; overflow: visible; transform: scale(1.09); }

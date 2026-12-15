@@ -980,7 +980,7 @@ __exp.default = (copy = {}) => (ctx) => {
   const group = selectGroup({
     options: [{ value: 'si', label: 'Sì' }, { value: 'no', label: 'No' }],
     value: ctx.get('aggiungi'), layout: 'row', gap: 12,
-    onSelect: (v) => { ctx.set('aggiungi', v); cta.setEnabled(true); setTimeout(ctx.next, AUTO_NEXT_MS); },
+    onSelect: (v) => { ctx.set('aggiungi', v); setTimeout(ctx.next, AUTO_NEXT_MS); },
   });
   cta.setEnabled(!!ctx.get('aggiungi'));
   const info = infoList(c.infoTitle, c.items);
@@ -1104,7 +1104,8 @@ __exp.default = (cfg) => (ctx) => {
   const group = selectGroup({
     options: cfg.options,
     value: ctx.get(cfg.key),
-    onSelect: (v) => { ctx.set(cfg.key, v); cta.setEnabled(true); setTimeout(ctx.next, AUTO_NEXT_MS); },
+    // niente CTA che si accende prima del passaggio: torna abilitata solo se l'utente rientra nello step
+    onSelect: (v) => { ctx.set(cfg.key, v); setTimeout(ctx.next, AUTO_NEXT_MS); },
   });
   cta.setEnabled(ctx.get(cfg.key) != null);
 
@@ -1447,7 +1448,7 @@ __exp.default = (copy = {}) => (ctx) => {
     const opts = Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
     let current = ctx.get('reddito');
     if (current && +current > n) { current = undefined; ctx.set('reddito', undefined); }
-    redditoGroup = selectGroup({ options: opts, value: current, layout: 'row', onSelect: (v) => { ctx.set('reddito', v); validate(); setTimeout(ctx.next, AUTO_NEXT_MS); } });
+    redditoGroup = selectGroup({ options: opts, value: current, layout: 'row', onSelect: (v) => { ctx.set('reddito', v); setTimeout(ctx.next, AUTO_NEXT_MS); } });
     redditoHolder.replaceChildren(redditoGroup.el);
   }
 
@@ -1465,9 +1466,9 @@ __exp.default = (copy = {}) => (ctx) => {
       const n = +v;
       if (n >= 2) { buildReddito(n); redditoWrap.setOpen(true); }
       else { ctx.set('reddito', '1'); redditoWrap.setOpen(false); }
+      // con 1 componente lo step è completo: si va avanti da soli, senza accendere la CTA
+      if (n === 1) { setTimeout(ctx.next, AUTO_NEXT_MS); return; }
       validate();
-      // con 1 componente lo step è completo: si va avanti da soli
-      if (n === 1) setTimeout(ctx.next, AUTO_NEXT_MS);
     },
   });
 

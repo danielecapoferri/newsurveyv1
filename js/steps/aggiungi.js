@@ -20,7 +20,7 @@ export default (copy = {}) => (ctx) => {
   const group = selectGroup({
     options: [{ value: 'si', label: 'Sì' }, { value: 'no', label: 'No' }],
     value: ctx.get('aggiungi'), layout: 'row', gap: 12,
-    onSelect: (v) => { ctx.set('aggiungi', v); cta.setEnabled(true); setTimeout(ctx.next, AUTO_NEXT_MS); },
+    onSelect: (v) => { ctx.set('aggiungi', v); setTimeout(ctx.next, AUTO_NEXT_MS); },
   });
   cta.setEnabled(!!ctx.get('aggiungi'));
   const info = infoList(c.infoTitle, c.items);

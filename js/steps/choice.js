@@ -10,7 +10,8 @@ export default (cfg) => (ctx) => {
   const group = selectGroup({
     options: cfg.options,
     value: ctx.get(cfg.key),
-    onSelect: (v) => { ctx.set(cfg.key, v); cta.setEnabled(true); setTimeout(ctx.next, AUTO_NEXT_MS); },
+    // niente CTA che si accende prima del passaggio: torna abilitata solo se l'utente rientra nello step
+    onSelect: (v) => { ctx.set(cfg.key, v); setTimeout(ctx.next, AUTO_NEXT_MS); },
   });
   cta.setEnabled(ctx.get(cfg.key) != null);
 

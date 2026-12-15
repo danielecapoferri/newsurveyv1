@@ -24,7 +24,7 @@ export default (copy = {}) => (ctx) => {
     const opts = Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
     let current = ctx.get('reddito');
     if (current && +current > n) { current = undefined; ctx.set('reddito', undefined); }
-    redditoGroup = selectGroup({ options: opts, value: current, layout: 'row', onSelect: (v) => { ctx.set('reddito', v); validate(); setTimeout(ctx.next, AUTO_NEXT_MS); } });
+    redditoGroup = selectGroup({ options: opts, value: current, layout: 'row', onSelect: (v) => { ctx.set('reddito', v); setTimeout(ctx.next, AUTO_NEXT_MS); } });
     redditoHolder.replaceChildren(redditoGroup.el);
   }
 
@@ -42,9 +42,9 @@ export default (copy = {}) => (ctx) => {
       const n = +v;
       if (n >= 2) { buildReddito(n); redditoWrap.setOpen(true); }
       else { ctx.set('reddito', '1'); redditoWrap.setOpen(false); }
+      // con 1 componente lo step è completo: si va avanti da soli, senza accendere la CTA
+      if (n === 1) { setTimeout(ctx.next, AUTO_NEXT_MS); return; }
       validate();
-      // con 1 componente lo step è completo: si va avanti da soli
-      if (n === 1) setTimeout(ctx.next, AUTO_NEXT_MS);
     },
   });
 

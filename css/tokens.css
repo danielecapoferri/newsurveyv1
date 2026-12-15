@@ -38,6 +38,7 @@
   /* Layout */
   --gutter: 16px;
   --max-w: 768px;
+  --header-h: 32px; /* 12 padding + 20 riga barra */
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

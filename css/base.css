@@ -3,8 +3,6 @@
 *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
-/* niente rimbalzo elastico di iOS: altrimenti tutta la pagina (barra compresa) si sposta quando la trascini */
-html, body { overscroll-behavior: none; }
 
 body {
   margin: 0;
@@ -35,16 +33,21 @@ p { margin: 0; }
   flex-direction: column;
 }
 
-/* Header con la barra di progresso: resta fisso in alto anche quando la pagina scorre */
+/* Header con la barra di progresso: fissato allo schermo (fixed, non sticky), così resta fermo
+   anche durante il rimbalzo elastico di iOS. Lo spazio che occupa lo riserva il padding di #app. */
 .app-header {
   padding: 12px var(--gutter) 0;
   background: var(--bg-main);
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
   z-index: 3;
   transition: opacity .3s ease;
 }
 .app-header.is-hidden { display: none; }
+#app:has(.app-header:not(.is-hidden)) { padding-top: var(--header-h); }
 
 /* Palco su cui scorrono gli step */
 .stage {

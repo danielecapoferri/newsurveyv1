@@ -1,6 +1,6 @@
 /* ============ Finalità ============ */
 .screen.is-finalita {
-  min-height: calc(100dvh - 32px); /* header: 12 + 20 */
+  min-height: calc(100dvh - var(--header-h));
   justify-content: space-between;
   gap: 24px;
 }

@@ -66,7 +66,7 @@ export function createRouter({ flow, state, mount }) {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    playIntro(el, { first, delay: prev && dir ? 140 : 0 });
+    playIntro(el, { first, delay: prev && dir ? 140 : 0, titleEffect: flow.titleEffect });
     state.markVisited(step.id);
     step.onEnter?.(el, ctx);
     document.title = step.docTitle || 'Simulazione mutuo';

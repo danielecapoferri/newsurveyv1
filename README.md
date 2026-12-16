@@ -2,6 +2,12 @@
 
 **Link pubblico (GitHub Pages):** https://danielecapoferri.github.io/newsurveyv1/ · repo: https://github.com/danielecapoferri/newsurveyv1 (pubblica)
 
+**Versioni online:**
+- v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola)
+- v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, il titolo compare intero prima degli altri elementi)
+
+Le due versioni usano lo stesso codice: una modifica agli step o agli stili vale per entrambe. La differenza sta in `js/flows/v1-1.js` (`titleEffect: 'block'`).
+
 Prototipo navigabile del survey mutuo prima/seconda casa, fedele al Figma "Survey Web" (sezione Survey, 2026-12-15).
 Funziona da 375 a 768 px: il layout si allarga, non scala. HTML, CSS e JavaScript, senza niente da installare.
 

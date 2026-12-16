@@ -10,6 +10,7 @@ import json
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css']
+PAGES = ['index.html', 'v1.1/index.html']  # una pagina per ogni versione con link proprio
 
 IMPORT_RE = re.compile(r'^import\s+(.+?)\s+from\s+[\'"](.+?)[\'"];?\s*$', re.M)
 EXPORT_DECL_RE = re.compile(r'^export\s+(const|let|function|async function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -120,10 +121,11 @@ def main():
     # Versione nei link di index.html: il telefono scarica sempre i file nuovi invece di quelli in cache
     import hashlib, re as _re
     ver = hashlib.md5((open(os.path.join(ROOT, 'dist/app.js'), 'rb').read() + open(os.path.join(ROOT, 'dist/app.css'), 'rb').read())).hexdigest()[:8]
-    ip = os.path.join(ROOT, 'index.html')
-    html = open(ip, encoding='utf-8').read()
-    html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
-    open(ip, 'w', encoding='utf-8').write(html)
+    for page in PAGES:
+        ip = os.path.join(ROOT, page)
+        html = open(ip, encoding='utf-8').read()
+        html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
+        open(ip, 'w', encoding='utf-8').write(html)
     print('ok: dist/app.js, dist/app.css, versione', ver)
 
 

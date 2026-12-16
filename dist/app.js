@@ -16,9 +16,9 @@ __exp.COMUNI = COMUNI;
 __defs["js/app.js"] = (__exp) => {
 const { createState } = __req("js/core/state.js");
 const { createRouter } = __req("js/core/router.js");
-// Variante scelta dall'indirizzo: ?v=base (default) oppure ?v=<nome file in js/flows/>
+// Variante scelta dall'indirizzo (?v=<nome file in js/flows/>) o dalla pagina (<html data-variant>, es. v1.1/index.html). Default: base
 const params = new URLSearchParams(location.search);
-const variant = (params.get('v') || 'base').replace(/[^a-z0-9-]/gi, '');
+const variant = (params.get('v') || document.documentElement.dataset.variant || 'base').replace(/[^a-z0-9-]/gi, '');
 
 async function boot() {
   let flow;
@@ -605,6 +605,7 @@ const TIMING = {
   wordDuration: 520,
   itemsAfterTitle: -80,  // gli elementi partono poco prima che finisca il titolo
   itemStagger: 70,
+  itemsAfterBlockTitle: 140, // titleEffect 'block': gli elementi partono poco dopo il titolo
 };
 
 function splitWords(el) {
@@ -624,11 +625,21 @@ function splitWords(el) {
   return words;
 }
 
+function revealItem(el, delay) {
+  el.classList.add('reveal-item');
+  el.style.animationDelay = `${delay}ms`;
+  el.addEventListener('animationend', () => {
+    el.classList.remove('reveal-item');
+    el.style.animationDelay = '';
+  }, { once: true });
+}
+
 /**
  * root: lo screen. Cerca [data-eyebrow], [data-title], [data-reveal].
  * first: true se lo step non è mai stato visto.
+ * titleEffect: 'words' = parola per parola (v1) · 'block' = titolo intero con lo stesso effetto degli altri elementi (v1.1)
  */
-function playIntro(root, { first, delay = 0 } = {}) {
+function playIntro(root, { first, delay = 0, titleEffect = 'words' } = {}) {
   const eyebrow = root.querySelector('[data-eyebrow]');
   const title = root.querySelector('[data-title]');
   const items = [...root.querySelectorAll('[data-reveal]')];
@@ -641,22 +652,17 @@ function playIntro(root, { first, delay = 0 } = {}) {
     eyebrow.style.animationDelay = `${t + TIMING.eyebrowDelay}ms`;
   }
   let titleEnd = t + TIMING.titleDelay;
-  if (title) {
+  if (title && titleEffect === 'block') {
+    revealItem(title, titleEnd);
+  } else if (title) {
     const words = splitWords(title);
     words.forEach((w, i) => {
       w.style.animationDelay = `${t + TIMING.titleDelay + i * TIMING.wordStagger}ms`;
     });
     titleEnd = t + TIMING.titleDelay + Math.max(0, words.length - 1) * TIMING.wordStagger + TIMING.wordDuration;
   }
-  const start = titleEnd + TIMING.itemsAfterTitle;
-  items.forEach((el, i) => {
-    el.classList.add('reveal-item');
-    el.style.animationDelay = `${start + i * TIMING.itemStagger}ms`;
-    el.addEventListener('animationend', () => {
-      el.classList.remove('reveal-item');
-      el.style.animationDelay = '';
-    }, { once: true });
-  });
+  const start = titleEnd + (titleEffect === 'block' ? TIMING.itemsAfterBlockTitle : TIMING.itemsAfterTitle);
+  items.forEach((el, i) => revealItem(el, start + i * TIMING.itemStagger));
   return start + items.length * TIMING.itemStagger + 640;
 }
 
@@ -731,7 +737,7 @@ function createRouter({ flow, state, mount }) {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    playIntro(el, { first, delay: prev && dir ? 140 : 0 });
+    playIntro(el, { first, delay: prev && dir ? 140 : 0, titleEffect: flow.titleEffect });
     state.markVisited(step.id);
     step.onEnter?.(el, ctx);
     document.title = step.docTitle || 'Simulazione mutuo';
@@ -956,6 +962,15 @@ const steps = [
 ];
 
 __exp.default = { id: 'esempio-b', name: 'Esempio B', steps };
+
+};
+__defs["js/flows/v1-1.js"] = (__exp) => {
+// VERSIONE 1.1: identica alla v1 (flusso base), cambia solo l'ingresso del titolo.
+// Niente parola per parola: il titolo compare intero, prima degli altri elementi e con il loro stesso effetto.
+// Link: .../v1.1/ (pagina v1.1/index.html) oppure ?v=v1-1
+
+const { steps } = __req("js/flows/base.js");
+__exp.default = { id: 'v1-1', name: 'V1.1 (titolo intero)', titleEffect: 'block', steps };
 
 };
 __defs["js/steps/aggiungi.js"] = (__exp) => {

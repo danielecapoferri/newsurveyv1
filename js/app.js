@@ -1,9 +1,9 @@
 import { createState } from './core/state.js';
 import { createRouter } from './core/router.js';
 
-// Variante scelta dall'indirizzo: ?v=base (default) oppure ?v=<nome file in js/flows/>
+// Variante scelta dall'indirizzo (?v=<nome file in js/flows/>) o dalla pagina (<html data-variant>, es. v1.1/index.html). Default: base
 const params = new URLSearchParams(location.search);
-const variant = (params.get('v') || 'base').replace(/[^a-z0-9-]/gi, '');
+const variant = (params.get('v') || document.documentElement.dataset.variant || 'base').replace(/[^a-z0-9-]/gi, '');
 
 async function boot() {
   let flow;

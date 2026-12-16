@@ -9,6 +9,7 @@ export const TIMING = {
   wordDuration: 520,
   itemsAfterTitle: -80,  // gli elementi partono poco prima che finisca il titolo
   itemStagger: 70,
+  itemsAfterBlockTitle: 140, // titleEffect 'block': gli elementi partono poco dopo il titolo
 };
 
 function splitWords(el) {
@@ -28,11 +29,21 @@ function splitWords(el) {
   return words;
 }
 
+function revealItem(el, delay) {
+  el.classList.add('reveal-item');
+  el.style.animationDelay = `${delay}ms`;
+  el.addEventListener('animationend', () => {
+    el.classList.remove('reveal-item');
+    el.style.animationDelay = '';
+  }, { once: true });
+}
+
 /**
  * root: lo screen. Cerca [data-eyebrow], [data-title], [data-reveal].
  * first: true se lo step non è mai stato visto.
+ * titleEffect: 'words' = parola per parola (v1) · 'block' = titolo intero con lo stesso effetto degli altri elementi (v1.1)
  */
-export function playIntro(root, { first, delay = 0 } = {}) {
+export function playIntro(root, { first, delay = 0, titleEffect = 'words' } = {}) {
   const eyebrow = root.querySelector('[data-eyebrow]');
   const title = root.querySelector('[data-title]');
   const items = [...root.querySelectorAll('[data-reveal]')];
@@ -45,21 +56,16 @@ export function playIntro(root, { first, delay = 0 } = {}) {
     eyebrow.style.animationDelay = `${t + TIMING.eyebrowDelay}ms`;
   }
   let titleEnd = t + TIMING.titleDelay;
-  if (title) {
+  if (title && titleEffect === 'block') {
+    revealItem(title, titleEnd);
+  } else if (title) {
     const words = splitWords(title);
     words.forEach((w, i) => {
       w.style.animationDelay = `${t + TIMING.titleDelay + i * TIMING.wordStagger}ms`;
     });
     titleEnd = t + TIMING.titleDelay + Math.max(0, words.length - 1) * TIMING.wordStagger + TIMING.wordDuration;
   }
-  const start = titleEnd + TIMING.itemsAfterTitle;
-  items.forEach((el, i) => {
-    el.classList.add('reveal-item');
-    el.style.animationDelay = `${start + i * TIMING.itemStagger}ms`;
-    el.addEventListener('animationend', () => {
-      el.classList.remove('reveal-item');
-      el.style.animationDelay = '';
-    }, { once: true });
-  });
+  const start = titleEnd + (titleEffect === 'block' ? TIMING.itemsAfterBlockTitle : TIMING.itemsAfterTitle);
+  items.forEach((el, i) => revealItem(el, start + i * TIMING.itemStagger));
   return start + items.length * TIMING.itemStagger + 640;
 }

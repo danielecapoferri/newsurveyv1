@@ -1284,8 +1284,9 @@ __exp.default = (copy = {}) => (ctx) => {
   const loader = h('div', { class: 'loader' }, h('div', { class: 'loader-head' }, illustration, loaderTitle), list);
 
   // ---------- bottom sheet ----------
-  const phone = phoneField({ label: 'Inserisci il tuo numero', value: ctx.get('telefono') });
-  const email = textField({ label: 'Inserisci la tua email', placeholder: 'Indirizzo email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', enterkeyhint: 'done', value: ctx.get('email') });
+  const phone = phoneField({ label: 'Inserisci telefono e email', value: ctx.get('telefono') });
+  phone.input.setAttribute('aria-label', 'Numero di telefono'); // il titolo visibile vale per entrambi i campi
+  const email = textField({ placeholder: 'Indirizzo email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', enterkeyhint: 'done', value: ctx.get('email') });
   email.box.style.paddingRight = '16px';
   const cta = button(c.cta, () => { /* per ora al tap non succede nulla */ });
   const terms = checkbox({ html: 'Confermo la presa visione dei <b>Termini del servizio</b> gratuito e dell’<b>Informativa trasparenza*</b>', checked: !!ctx.get('termini'), onChange: (v) => { ctx.set('termini', v || undefined); validate(); } });
@@ -1308,7 +1309,11 @@ __exp.default = (copy = {}) => (ctx) => {
     h('p', {}, 'Trasparenza: foglio informativo e mediazione gratuita.'),
     h('p', {}, 'Redatto in conformità a quanto previs... ', h('b', {}, 'Continua a leggere')));
   const sheetItems = [sheetIntro, phone.el, email.el, checks, cta, legal];
-  const sheet = h('div', { class: 'final-sheet' }, sheetItems);
+  // Figma 15402:82409: un solo titolo per i due campi (16 tra loro), 32 tra campi e consensi
+  const sheet = h('div', { class: 'final-sheet' },
+    sheetIntro,
+    h('div', { class: 'stack gap-32' }, h('div', { class: 'stack gap-16' }, phone.el, email.el), checks),
+    cta, legal);
 
   const bg2 = h('div', { class: 'final-bg2' });
   const el = h('section', { class: 'screen is-final' }, bg2, loader, sheet);

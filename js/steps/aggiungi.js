@@ -7,7 +7,7 @@ export default (copy = {}) => (ctx) => {
   const name = capitalize(firstName(ctx.get('h1_nome')));
   const c = {
     eyebrow: name ? `${name}, ci siamo quasi` : 'Ci siamo quasi',
-    title: 'Vuoi aggiungere un secondo intestatario/garente?',
+    title: 'Vuoi aggiungere un secondo intestatario/garante?',
     infoTitle: 'Con 2 intestatari i risultati migliorano!',
     items: [
       ['bank', 'Le banche sommano i due redditi'],

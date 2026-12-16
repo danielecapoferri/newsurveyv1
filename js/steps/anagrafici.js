@@ -2,10 +2,10 @@ import { h, collapsible } from '../core/dom.js';
 import { intro, button, banner } from '../components/ui.js';
 import { textField, dateField } from '../components/fields.js';
 
-export const ANAG_RULES = { minChars: 3, minAge: 18, maxAge: 75, agevolazioniMaxAge: 36 };
+export const ANAG_RULES = { minChars: 2, minAge: 18, maxAge: 75, agevolazioniMaxAge: 36 };
 
 const MSG = {
-  minChars: 'Minimo 3 caratteri',
+  minChars: 'Minimo 2 caratteri',
   dateIncomplete: 'Completa la data di nascita',
   dateAge: 'Anno non valido l’intestatario non può avere più di 75 anni o essere minorenne',
   dateInvalid: 'Completa la data di nascita',

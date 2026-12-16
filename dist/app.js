@@ -967,7 +967,7 @@ __exp.default = (copy = {}) => (ctx) => {
   const name = capitalize(firstName(ctx.get('h1_nome')));
   const c = {
     eyebrow: name ? `${name}, ci siamo quasi` : 'Ci siamo quasi',
-    title: 'Vuoi aggiungere un secondo intestatario/garente?',
+    title: 'Vuoi aggiungere un secondo intestatario/garante?',
     infoTitle: 'Con 2 intestatari i risultati migliorano!',
     items: [
       ['bank', 'Le banche sommano i due redditi'],
@@ -998,10 +998,10 @@ __defs["js/steps/anagrafici.js"] = (__exp) => {
 const { h, collapsible } = __req("js/core/dom.js");
 const { intro, button, banner } = __req("js/components/ui.js");
 const { textField, dateField } = __req("js/components/fields.js");
-const ANAG_RULES = { minChars: 3, minAge: 18, maxAge: 75, agevolazioniMaxAge: 36 };
+const ANAG_RULES = { minChars: 2, minAge: 18, maxAge: 75, agevolazioniMaxAge: 36 };
 
 const MSG = {
-  minChars: 'Minimo 3 caratteri',
+  minChars: 'Minimo 2 caratteri',
   dateIncomplete: 'Completa la data di nascita',
   dateAge: 'Anno non valido l’intestatario non può avere più di 75 anni o essere minorenne',
   dateInvalid: 'Completa la data di nascita',

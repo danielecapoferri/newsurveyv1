@@ -82,7 +82,7 @@ export default (copy = {}) => (ctx) => {
   email.box.style.paddingRight = '16px';
   const cta = button(c.cta, () => { /* per ora al tap non succede nulla */ });
   const terms = checkbox({ html: 'Confermo la presa visione dei <b>Termini del servizio</b> gratuito e dell’<b>Informativa trasparenza*</b>', checked: !!ctx.get('termini'), onChange: (v) => { ctx.set('termini', v || undefined); validate(); } });
-  const privacy = checkbox({ html: 'Informativa Privacy: confermo la presa visione e acconsento al <b>Tattamento dei dati</b>*', checked: !!ctx.get('privacy'), onChange: (v) => { ctx.set('privacy', v || undefined); validate(); } });
+  const privacy = checkbox({ html: 'Informativa Privacy: confermo la presa visione e acconsento al <b>Trattamento dei dati</b>*', checked: !!ctx.get('privacy'), onChange: (v) => { ctx.set('privacy', v || undefined); validate(); } });
 
   function validate() {
     const ph = digits(phone.value());

@@ -31,6 +31,7 @@ export default (copy = {}) => (ctx) => {
     pricePh: 'Prezzo o stima',
     mutuoLabel: 'Importo mutuo',
     mutuoPh: 'Inserisci importo',
+    greyIcon: 'emoji-sad', // icona del toast grigio (tassi più elevati / poche soluzioni). v1.2: 'emoji-meh'
     ...copy,
   };
 
@@ -87,8 +88,8 @@ export default (copy = {}) => (ctx) => {
       const ltv = m ? m / p : 0;
       let state;
       if (ltv <= RULES.ltvGood) state = { tone: 'blue', iconName: 'check-circle', html: `Tassi vantaggiosi<b> fino a ${euro(p * RULES.ltvGood)} (80%)</b>` };
-      else if (ltv < RULES.ltvFew) state = { tone: 'grey', iconName: 'emoji-sad', html: `Tassi più elevati<b> oltre i ${euro(p * RULES.ltvGood)} (80%)</b>` };
-      else state = { tone: 'grey', iconName: 'emoji-sad', html: `Poche soluzioni<b> oltre i ${euro(p * RULES.ltvFew)} (95%)</b>` };
+      else if (ltv < RULES.ltvFew) state = { tone: 'grey', iconName: c.greyIcon, html: `Tassi più elevati<b> oltre i ${euro(p * RULES.ltvGood)} (80%)</b>` };
+      else state = { tone: 'grey', iconName: c.greyIcon, html: `Poche soluzioni<b> oltre i ${euro(p * RULES.ltvFew)} (95%)</b>` };
       toast.set(state, { animate: toastWrap.isOpen() });
       toastWrap.setOpen(true);
     } else {

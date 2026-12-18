@@ -310,6 +310,317 @@ __exp.BANKS = BANKS;
 __exp.MARQUEE = MARQUEE;
 __exp.banksMarquee = banksMarquee;
 };
+__defs["js/components/siren-native.js"] = (__exp) => {
+// Sirena 🚨 animata a partire dall'emoji VERA del dispositivo (v2).
+// Nessuna immagine copiata: l'emoji la disegna il telefono. Durante il giro la disegno su una tela,
+// ritaglio dai suoi pixel la lente (con la stella di luce) e il riflettore, copro il punto di partenza
+// con il rosso della cupola preso dall'emoji stessa e li muovo come una lampada che gira.
+// A fine giro rimetto l'emoji vera: identica all'inizio e alla fine.
+// Le posizioni di lente e riflettore sono quelle dell'emoji Apple (iPhone, Mac): sugli altri sistemi
+// l'emoji ha un altro disegno, quindi lì faccio solo il rimbalzo d'entrata.
+
+const NATIVE_SPIN = { delay: 380, duration: 1200, size: 12 };
+
+// misure relative al riquadro dei pixel visibili dell'emoji Apple (prese dall'emoji ingrandita)
+const GEO = {
+  lens: { x: 0.37, y: 0.41, r: 0.31 },   // lente + stella di luce
+  refl: { x: 0.70, y: 0.31, rx: 0.15, ry: 0.14 }, // calotta del riflettore (sotto il cappello)
+  axis: 0.5,
+};
+
+const isAppleEmoji = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+
+function sirenNativeHTML(animate) {
+  return `<span class="flag siren${animate ? ' is-new' : ''}"><span class="siren-emoji">🚨</span></span>`;
+}
+
+function animateNativeSiren(host) {
+  if (!host || !isAppleEmoji() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const emoji = host.querySelector('.siren-emoji');
+  if (!emoji) return;
+  const dpr = Math.max(2, Math.min(4, window.devicePixelRatio || 2));
+  // misura di layout (non quella visiva: all'avvio il rimbalzo d'entrata la rimpicciolisce)
+  const box = { width: emoji.offsetWidth, height: emoji.offsetHeight };
+  if (!box.width || !box.height) return;
+  const W = Math.round(box.width * dpr * 2), H = Math.round(box.height * dpr * 2); // 2x per nitidezza
+  const font = getComputedStyle(emoji).fontSize;
+  const fs = parseFloat(font) * dpr * 2;
+
+  // 1. l'emoji vera su una tela, alla stessa posizione del testo
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const glyph = mk(W, H);
+  const g = glyph.getContext('2d');
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = `${fs}px "Apple Color Emoji", system-ui, sans-serif`;
+  const m = g.measureText('🚨');
+  const baseline = (H + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  g.fillText('🚨', (W - m.width) / 2, baseline);
+
+  // 2. riquadro dei pixel visibili
+  const data = g.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) return;
+  const bw = x1 - x0, bh = y1 - y0;
+  const P = (fx, fy) => ({ x: x0 + fx * bw, y: y0 + fy * bh });
+
+  // 3. "cupola pulita": la riga del rosso della cupola stirata in verticale (sfumatura orizzontale fedele)
+  // per ogni colonna, sfumatura dal rosso sotto il cappello a quello sopra la fascia scura:
+  // segue le luci e le ombre della cupola ed evita i raggi orizzontali della stella
+  const clean = mk(W, H); const ck = clean.getContext('2d');
+  const yt = Math.round(P(0, 0.16).y), yb = Math.round(P(0, 0.72).y);
+  const px = (x, y) => { const i = (y * W + x) * 4; return `rgba(${data[i]},${data[i + 1]},${data[i + 2]},${(data[i + 3] / 255).toFixed(3)})`; };
+  for (let x = x0; x <= x1; x++) {
+    const gr = ck.createLinearGradient(0, yt, 0, yb);
+    gr.addColorStop(0, px(x, yt)); gr.addColorStop(1, px(x, yb));
+    ck.fillStyle = gr; ck.fillRect(x, 0, 1, H);
+  }
+
+  // 4. ritagli della lente e del riflettore
+  const L = P(GEO.lens.x, GEO.lens.y), lr = GEO.lens.r * bw;
+  const R = P(GEO.refl.x, GEO.refl.y), rrx = GEO.refl.rx * bw, rry = GEO.refl.ry * bh;
+  // maschera sfumata ellittica: opaca al centro, trasparente sul bordo (niente cerchi netti)
+  const feather = (k, cx, cy, rx, ry, inner = 0.62) => {
+    k.save(); k.translate(cx, cy); k.scale(1, ry / rx);
+    const gr = k.createRadialGradient(0, 0, rx * inner, 0, 0, rx);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    k.globalCompositeOperation = 'destination-in'; k.fillStyle = gr; k.fillRect(-rx, -rx, rx * 2, rx * 2);
+    k.restore(); k.globalCompositeOperation = 'source-over';
+  };
+  const crop = (cx, cy, rx, ry) => {
+    const c = mk(Math.ceil(rx * 2), Math.ceil(ry * 2));
+    const k = c.getContext('2d');
+    k.drawImage(glyph, cx - rx, cy - ry, rx * 2, ry * 2, 0, 0, rx * 2, ry * 2);
+    feather(k, rx, ry, rx, ry);
+    return c;
+  };
+  const lens = crop(L.x, L.y, lr, lr);
+  const refl = crop(R.x, R.y, rrx, rry);
+
+  // 5. la tela al posto dell'emoji (stessa misura), per la durata del giro
+  const out = mk(W, H);
+  out.className = 'siren-canvas';
+  out.style.width = `${box.width}px`; out.style.height = `${box.height}px`;
+  const o = out.getContext('2d');
+  const layer = mk(W, H); const l = layer.getContext('2d');
+  emoji.style.visibility = 'hidden';
+  host.appendChild(out);
+
+  const AX = P(GEO.axis, 0).x;
+  const RL = Math.abs(L.x - AX) / Math.sin(0.8), th0 = -0.8;          // lente a sinistra, verso di noi
+  const RB = Math.abs(R.x - AX) / Math.sin(0.8);                      // riflettore dalla parte opposta
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const C0 = Math.cos(th0);
+  // toppa: cupola pulita solo dove stanno lente e riflettore, con bordi sfumati
+  const patch = mk(W, H); const pk = patch.getContext('2d');
+  const tmp = mk(W, H); const tk = tmp.getContext('2d');
+  tk.drawImage(clean, 0, 0); feather(tk, L.x, L.y, lr * 1.08, lr * 1.08, 0.8); pk.drawImage(tmp, 0, 0);
+  tk.clearRect(0, 0, W, H); tk.drawImage(clean, 0, 0); feather(tk, R.x, R.y, rrx * 1.1, rry * 1.1, 0.75); pk.drawImage(tmp, 0, 0);
+
+  const draw = (th) => {
+    const z = Math.cos(th), front = Math.max(0, z);
+    const lx = AX + RL * Math.sin(th), bx = AX - RB * Math.sin(th);
+    l.clearRect(0, 0, W, H);
+    // copro lente e riflettore nella posa originale con il rosso della cupola (bordi sfumati)
+    l.drawImage(patch, 0, 0);
+    const drawRefl = () => {
+      const s = (0.35 + 0.65 * Math.abs(z)) / (0.35 + 0.65 * C0);
+      l.globalAlpha = Math.min(1, (0.55 + 0.45 * (1 - front * 0.5)) / (0.55 + 0.45 * (1 - C0 * 0.5)));
+      l.drawImage(refl, bx - rrx * s, R.y - rry, rrx * 2 * s, rry * 2);
+    };
+    const drawLens = () => {
+      const s = (0.3 + 0.7 * Math.abs(z)) / (0.3 + 0.7 * C0);
+      l.globalAlpha = Math.min(1, (0.35 + 0.65 * front) / (0.35 + 0.65 * C0));
+      l.drawImage(lens, lx - lr * s, L.y - lr, lr * 2 * s, lr * 2);
+    };
+    if (z >= 0) { drawRefl(); drawLens(); } else { drawLens(); drawRefl(); }
+    l.globalAlpha = 1;
+    // bagliore quando la luce punta verso di noi
+    const gI = Math.max(0, (front * front - C0 * C0) / (1 - C0 * C0)); // 0 nella posa dell'emoji
+    if (gI > 0.01) {
+      const gr = l.createRadialGradient(lx, L.y, 0, lx, L.y, lr * 1.6);
+      gr.addColorStop(0, `rgba(255,235,225,${0.5 * gI})`); gr.addColorStop(1, 'rgba(255,120,100,0)');
+      l.globalCompositeOperation = 'lighter'; l.fillStyle = gr; l.fillRect(0, 0, W, H);
+      l.globalCompositeOperation = 'source-over';
+    }
+    // tutto resta dentro la sagoma dell'emoji
+    l.globalCompositeOperation = 'destination-in'; l.drawImage(glyph, 0, 0); l.globalCompositeOperation = 'source-over';
+    o.clearRect(0, 0, W, H); o.drawImage(glyph, 0, 0);
+    o.globalAlpha = mix; o.drawImage(layer, 0, 0); o.globalAlpha = 1;
+  };
+  // dissolvenza dall'emoji vera all'inizio del giro e verso l'emoji vera alla fine: nessuno scatto
+  let mix = 0;
+  const smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+  const finish = () => { out.remove(); emoji.style.visibility = ''; };
+  draw(th0);
+  const t0 = performance.now() + NATIVE_SPIN.delay;
+  const tick = (now) => {
+    if (!out.isConnected) return finish();
+    const p = Math.min(1, Math.max(0, (now - t0) / NATIVE_SPIN.duration));
+    if (p >= 1) return finish();           // fine giro: di nuovo l'emoji vera
+    mix = smooth(0, 0.14, p) * (1 - smooth(0.86, 1, p));
+    draw(th0 + 2 * Math.PI * ease(p));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  host.__sirenDraw = (th, m = 1) => { mix = m; draw(th); }; host.__sirenTh0 = th0; // per i test
+}
+
+__exp.NATIVE_SPIN = NATIVE_SPIN;
+__exp.isAppleEmoji = isAppleEmoji;
+__exp.sirenNativeHTML = sirenNativeHTML;
+__exp.animateNativeSiren = animateNativeSiren;
+};
+__defs["js/components/siren.js"] = (__exp) => {
+// Sirena 🚨 ridisegnata a livelli (v2), con misure prese dall'emoji ingrandita (Figma / v1).
+// Livelli: base grigia, cupola rossa traslucida svasata, fondo interno, gruppo lampada che gira
+// (riflettore dietro + lente vetrosa), stella di luce sfocata, fascia rossa scura, cappello ellittico, riflessi.
+// animateSiren(): la lampada fa un giro intorno all'asse verticale e torna nella posa dell'emoji.
+
+let uid = 0;
+
+// viewBox 100 x 131 (proporzioni dell'emoji). Asse di rotazione della lampada: x = 50
+const AX = 50, LENS = { x: 39.5, y: 54, r: 27 }, REFL = { x: 70, y: 29, r: 15 };
+
+function sirenSVG() {
+  const id = `sr${++uid}`;
+  return `<svg class="siren-svg" viewBox="0 0 100 131" aria-hidden="true">
+  <defs>
+    <linearGradient id="${id}-dome" x1="0" x2="1">
+      <stop offset="0" stop-color="#D3301F"/><stop offset=".18" stop-color="#EE4A33"/>
+      <stop offset=".45" stop-color="#F65E42"/><stop offset=".78" stop-color="#EC4A33"/><stop offset="1" stop-color="#C52818"/>
+    </linearGradient>
+    <linearGradient id="${id}-cap" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#F7836A"/><stop offset="1" stop-color="#EE563C"/>
+    </linearGradient>
+    <linearGradient id="${id}-band" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#D23520" stop-opacity=".0"/><stop offset=".35" stop-color="#C02818"/><stop offset="1" stop-color="#A31A0E"/>
+    </linearGradient>
+    <linearGradient id="${id}-base" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#DADADA"/><stop offset=".5" stop-color="#C4C4C4"/><stop offset="1" stop-color="#959595"/>
+    </linearGradient>
+    <radialGradient id="${id}-lens" cx=".45" cy=".4" r=".62">
+      <stop offset="0" stop-color="#FF9C88"/><stop offset=".6" stop-color="#EE5C46"/><stop offset=".92" stop-color="#C93522"/><stop offset="1" stop-color="#E9705E"/>
+    </radialGradient>
+    <radialGradient id="${id}-lensdark" cx=".72" cy=".72" r=".6">
+      <stop offset="0" stop-color="#9E1F12" stop-opacity=".55"/><stop offset="1" stop-color="#9E1F12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="${id}-refl" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="14" y2="66">
+      <stop offset="0" stop-color="#D1402D"/><stop offset="1" stop-color="#A3200F"/>
+    </linearGradient>
+    <radialGradient id="${id}-cap2" cx=".4" cy=".35" r=".65">
+      <stop offset="0" stop-color="#FFD3CA"/><stop offset=".6" stop-color="#F39484"/><stop offset="1" stop-color="#E26754"/>
+    </radialGradient>
+    <radialGradient id="${id}-core" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="${id}-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFD9CC" stop-opacity=".75"/><stop offset="1" stop-color="#FF6A4F" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="${id}-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="${id}-softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <clipPath id="${id}-clip"><path d="M7 17 Q8 3 23 2.5 H77 Q92 3 93 17 L99 104 Q50 116 1 104 Z"/></clipPath>
+  </defs>
+  <!-- base metallica -->
+  <path d="M1.5 104 L2.5 119 Q50 136 97.5 119 L98.5 104 Z" fill="url(#${id}-base)"/>
+  <!-- cupola -->
+  <path d="M7 17 Q8 3 23 2.5 H77 Q92 3 93 17 L99 104 Q50 116 1 104 Z" fill="url(#${id}-dome)"/>
+  <g clip-path="url(#${id}-clip)">
+    <!-- fondo interno -->
+    <ellipse cx="50" cy="86" rx="46" ry="12" fill="#B82616" opacity=".45"/>
+    <!-- lampada che gira -->
+    <g class="sr-lamp">
+      <g class="sr-refl-g">
+        <line class="sr-arm" x1="${LENS.x}" y1="${LENS.y - 4}" x2="${REFL.x}" y2="${REFL.y + 6}" stroke="url(#${id}-refl)" stroke-width="24" stroke-linecap="round" opacity=".9"/>
+        <circle class="sr-refl-cap" cx="${REFL.x}" cy="${REFL.y}" r="${REFL.r}" fill="url(#${id}-cap2)" opacity=".85"/>
+      </g>
+      <g class="sr-lens-g">
+        <circle cx="${LENS.x}" cy="${LENS.y}" r="${LENS.r}" fill="url(#${id}-lens)" opacity=".92"/>
+        <circle cx="${LENS.x + 3}" cy="${LENS.y + 3}" r="${LENS.r - 2}" fill="url(#${id}-lensdark)"/>
+        <ellipse cx="${LENS.x - 9}" cy="${LENS.y - 12}" rx="7" ry="4" fill="#fff" opacity=".28" filter="url(#${id}-softer)"/>
+      </g>
+    </g>
+    <!-- bagliore sulla cupola, segue la lente -->
+    <ellipse class="sr-glow" cx="${LENS.x}" cy="${LENS.y}" rx="38" ry="34" fill="url(#${id}-glow)" opacity=".5"/>
+    <!-- stella di luce sfocata (6 raggi) -->
+    <g class="sr-flare" transform="translate(${LENS.x} ${LENS.y})">
+      <g filter="url(#${id}-soft)" fill="#fff" opacity=".7">
+        <ellipse rx="4.2" ry="33"/>
+        <ellipse rx="4.2" ry="33" transform="rotate(60)"/>
+        <ellipse rx="4.2" ry="33" transform="rotate(-60)"/>
+      </g>
+      <g filter="url(#${id}-softer)" fill="#fff" opacity=".75">
+        <ellipse rx="1.8" ry="24"/>
+        <ellipse rx="1.8" ry="24" transform="rotate(60)"/>
+        <ellipse rx="1.8" ry="24" transform="rotate(-60)"/>
+      </g>
+      <circle r="16" fill="url(#${id}-core)"/>
+    </g>
+    <!-- fascia rossa scura in basso -->
+    <path d="M0 92 Q50 104 100 92 V110 H0 Z" fill="url(#${id}-band)"/>
+    <path d="M1 104 Q50 116 99 104" fill="none" stroke="#8E1709" stroke-width="1.5" opacity=".5"/>
+    <!-- riflessi del vetro -->
+    <path d="M9 16 Q8 55 10 92" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".1"/>
+  </g>
+  <!-- cappello -->
+  <ellipse cx="50" cy="10" rx="41.5" ry="8.5" fill="url(#${id}-cap)"/>
+  <ellipse cx="44" cy="7.5" rx="22" ry="3" fill="#fff" opacity=".22"/>
+</svg>`;
+}
+
+// Un giro della lampada intorno all'asse verticale. Parte e arriva nella posa dell'emoji
+// (lente a sinistra rivolta verso di noi, riflettore dietro a destra).
+const SIREN_SPIN = { delay: 380, duration: 1150 };
+
+function animateSiren(svg) {
+  if (!svg || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const lamp = svg.querySelector('.sr-lamp');
+  const lensG = svg.querySelector('.sr-lens-g');
+  const reflG = svg.querySelector('.sr-refl-g');
+  const arm = svg.querySelector('.sr-arm');
+  const cap = svg.querySelector('.sr-refl-cap');
+  const flare = svg.querySelector('.sr-flare');
+  const glow = svg.querySelector('.sr-glow');
+  const R = 15;                                         // raggio del giro della lente
+  const th0 = Math.asin((LENS.x - AX) / R);             // posa iniziale = quella dell'emoji
+  const RB = (REFL.x - AX) / -Math.sin(th0);            // il riflettore sta dalla parte opposta
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const set = (th) => {
+    const x = AX + R * Math.sin(th);
+    const z = Math.cos(th);                             // > 0: lente verso di noi
+    const front = Math.max(0, z);
+    const sx = 0.28 + 0.72 * Math.abs(z);               // lente vista di taglio quando è di lato
+    lensG.setAttribute('transform', `translate(${x.toFixed(2)} ${LENS.y}) scale(${sx.toFixed(3)} 1) translate(${-LENS.x} ${-LENS.y})`);
+    lensG.style.opacity = (0.5 + 0.5 * front).toFixed(3);
+    const bx = AX - RB * Math.sin(th);
+    const bs = 0.35 + 0.65 * Math.abs(z);
+    // calotta del riflettore dalla parte opposta; il braccio collega sempre lente e calotta
+    cap.setAttribute('transform', `translate(${bx.toFixed(2)} 0) scale(${bs.toFixed(3)} 1) translate(${-REFL.x} 0)`);
+    arm.setAttribute('x1', x.toFixed(2));
+    arm.setAttribute('x2', bx.toFixed(2));
+    reflG.style.opacity = (0.5 + 0.5 * (1 - front * 0.4)).toFixed(3);
+    if (z >= 0) lamp.appendChild(lensG); else lamp.appendChild(reflG); // chi è davanti si disegna sopra
+    flare.setAttribute('transform', `translate(${x.toFixed(2)} ${LENS.y}) scale(${(0.35 + 0.65 * front).toFixed(3)})`);
+    flare.style.opacity = Math.pow(front, 1.5).toFixed(3);
+    glow.setAttribute('cx', x.toFixed(2));
+    glow.style.opacity = (0.1 + 0.7 * front * front).toFixed(3);
+  };
+  set(th0);
+  const t0 = performance.now() + SIREN_SPIN.delay;
+  const tick = (now) => {
+    if (!svg.isConnected) return;
+    const p = Math.min(1, Math.max(0, (now - t0) / SIREN_SPIN.duration));
+    set(th0 + 2 * Math.PI * ease(p));
+    if (p < 1) requestAnimationFrame(tick); else set(th0);
+  };
+  requestAnimationFrame(tick);
+}
+
+__exp.sirenSVG = sirenSVG;
+__exp.SIREN_SPIN = SIREN_SPIN;
+__exp.animateSiren = animateSiren;
+};
 __defs["js/components/ui.js"] = (__exp) => {
 const { h, icon, CHECK_SVG } = __req("js/core/dom.js");
 /** Intro dello step: occhiello + titolo (animati da core/motion.js) */
@@ -1893,6 +2204,7 @@ const { h, collapsible } = __req("js/core/dom.js");
 const { toNumber, euro } = __req("js/core/format.js");
 const { intro, button, banner } = __req("js/components/ui.js");
 const { moneyField } = __req("js/components/fields.js");
+const { sirenNativeHTML, animateNativeSiren } = __req("js/components/siren-native.js");
 // Regole del progetto (prezzo casa / importo mutuo) e del toast sui tassi.
 // LTV = mutuo / prezzo casa. Soglie concordate con Daniele (2026-12-15).
 const RULES = {
@@ -1972,9 +2284,13 @@ __exp.default = (copy = {}) => (ctx) => {
       const ltv = m / p;
       const pct = Math.round(ltv * 100);
       // emoji d'allarme solo quando il chip mostra esattamente 100% (richiesta Daniele)
-      let flag = '';
-      if (pct === 100) flag = c.sirenSvg ? sirenHTML(lastPct !== 100) : '<span class="flag">🚨</span>';
-      mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
+      // il chip si ridisegna solo se cambia la percentuale: così un blur o un tasto non interrompono il giro della sirena
+      if (pct !== lastPct) {
+        let flag = '';
+        if (pct === 100) flag = c.sirenSvg ? sirenHTML(true) : '<span class="flag">🚨</span>';
+        mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
+        if (c.sirenSvg && pct === 100) animateNativeSiren(mutuo.el.querySelector('.siren.is-new'));
+      }
       lastPct = pct;
     } else { mutuo.setChip(null); lastPct = null; }
 
@@ -2017,11 +2333,10 @@ __exp.default = (copy = {}) => (ctx) => {
       cta));
 };
 
-// Sirena: è l'emoji 🚨 vera, identica a quella del Figma e della v1 (nessun disegno nuovo).
-// Con animate=true entra con un piccolo rimbalzo, poi la luce fa un giro (fascia luminosa + bagliore quando è di fronte) e si ferma.
+// Sirena v2: è l'emoji 🚨 vera; durante il giro la lampada dentro si muove (js/components/siren-native.js).
+// Versione ridisegnata in vettoriale scartata (resta in js/components/siren.js, non usata).
 function sirenHTML(animate) {
-  // .siren-beam: fascia di luce che attraversa la cupola una volta, per simulare la luce che gira dentro
-  return `<span class="flag siren${animate ? ' is-new' : ''}"><span class="siren-emoji">🚨</span>${animate ? '<span class="siren-beam" aria-hidden="true"></span>' : ''}</span>`;
+  return sirenNativeHTML(animate);
 }
 
 __exp.RULES = RULES;

@@ -2,6 +2,7 @@ import { h, collapsible } from '../core/dom.js';
 import { toNumber, euro } from '../core/format.js';
 import { intro, button, banner } from '../components/ui.js';
 import { moneyField } from '../components/fields.js';
+import { sirenNativeHTML, animateNativeSiren } from '../components/siren-native.js';
 
 // Regole del progetto (prezzo casa / importo mutuo) e del toast sui tassi.
 // LTV = mutuo / prezzo casa. Soglie concordate con Daniele (2026-12-15).
@@ -82,9 +83,13 @@ export default (copy = {}) => (ctx) => {
       const ltv = m / p;
       const pct = Math.round(ltv * 100);
       // emoji d'allarme solo quando il chip mostra esattamente 100% (richiesta Daniele)
-      let flag = '';
-      if (pct === 100) flag = c.sirenSvg ? sirenHTML(lastPct !== 100) : '<span class="flag">🚨</span>';
-      mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
+      // il chip si ridisegna solo se cambia la percentuale: così un blur o un tasto non interrompono il giro della sirena
+      if (pct !== lastPct) {
+        let flag = '';
+        if (pct === 100) flag = c.sirenSvg ? sirenHTML(true) : '<span class="flag">🚨</span>';
+        mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
+        if (c.sirenSvg && pct === 100) animateNativeSiren(mutuo.el.querySelector('.siren.is-new'));
+      }
       lastPct = pct;
     } else { mutuo.setChip(null); lastPct = null; }
 
@@ -127,9 +132,8 @@ export default (copy = {}) => (ctx) => {
       cta));
 };
 
-// Sirena: è l'emoji 🚨 vera, identica a quella del Figma e della v1 (nessun disegno nuovo).
-// Con animate=true entra con un piccolo rimbalzo, poi la luce fa un giro (fascia luminosa + bagliore quando è di fronte) e si ferma.
+// Sirena v2: è l'emoji 🚨 vera; durante il giro la lampada dentro si muove (js/components/siren-native.js).
+// Versione ridisegnata in vettoriale scartata (resta in js/components/siren.js, non usata).
 export function sirenHTML(animate) {
-  // .siren-beam: fascia di luce che attraversa la cupola una volta, per simulare la luce che gira dentro
-  return `<span class="flag siren${animate ? ' is-new' : ''}"><span class="siren-emoji">🚨</span>${animate ? '<span class="siren-beam" aria-hidden="true"></span>' : ''}</span>`;
+  return sirenNativeHTML(animate);
 }

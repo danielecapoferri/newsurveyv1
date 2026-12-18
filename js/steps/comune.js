@@ -14,7 +14,7 @@ export default (copy = {}) => (ctx) => {
     title: 'Dove vuoi comprare casa?',
     label: 'Comune immobile',
     placeholder: 'Inizia a scrivere...',
-    // cityProof (v1.2): box "Più di 50 mila persone cercano qui!" solo per alcune città. Senza: niente box (v1/v1.1)
+    // cityProof (v1.2): box "Più di 50 mila persone supportate qui!" solo per alcune città. Senza: niente box (v1/v1.1)
     cityProof: null,
     ...copy,
   };

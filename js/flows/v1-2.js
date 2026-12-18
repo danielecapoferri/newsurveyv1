@@ -1,7 +1,7 @@
 // VERSIONE 1.2 (Figma "Survey Web" > Survey, node 15508:44251 + "Social proof" 15577:74186).
 // Base: v1.1 (titolo intero, non parola per parola). Novità:
 // - Progetto: toast grigio con l'emoji "meh" invece di quella triste
-// - Comune: box "Più di 50 mila persone cercano qui!" solo per 7 città, con animazione dei volti
+// - Comune: box "Più di 50 mila persone supportate qui!" solo per 7 città, con animazione dei volti
 // - Dati anagrafici: nuovi testi e box agevolazioni sempre visibile ("Cerchiamo…" → "disponibili" sotto i 36 anni)
 // - Nuova schermata "Cosa ottieni con la stima" dopo il tempo di acquisto (o dopo la fase se il tempo non c'è)
 // - Barra di progresso ricalcolata con il nuovo step
@@ -15,7 +15,7 @@ import benefici from '../steps/benefici.js';
 
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
-  html: 'Più di <b>50 mila</b> persone cercano qui!',
+  html: 'Più di <b>50 mila</b> persone supportate qui!',
 };
 
 const AGEV = { agevSearching: 'Cerchiamo <b>agevolazioni</b> sul mutuo', agevUnder: 36 };

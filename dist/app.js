@@ -1464,7 +1464,7 @@ __defs["js/flows/v1-2.js"] = (__exp) => {
 // VERSIONE 1.2 (Figma "Survey Web" > Survey, node 15508:44251 + "Social proof" 15577:74186).
 // Base: v1.1 (titolo intero, non parola per parola). Novità:
 // - Progetto: toast grigio con l'emoji "meh" invece di quella triste
-// - Comune: box "Più di 50 mila persone cercano qui!" solo per 7 città, con animazione dei volti
+// - Comune: box "Più di 50 mila persone supportate qui!" solo per 7 città, con animazione dei volti
 // - Dati anagrafici: nuovi testi e box agevolazioni sempre visibile ("Cerchiamo…" → "disponibili" sotto i 36 anni)
 // - Nuova schermata "Cosa ottieni con la stima" dopo il tempo di acquisto (o dopo la fase se il tempo non c'è)
 // - Barra di progresso ricalcolata con il nuovo step
@@ -1477,7 +1477,7 @@ const { default: anagrafici } = __req("js/steps/anagrafici.js");
 const { default: benefici } = __req("js/steps/benefici.js");
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
-  html: 'Più di <b>50 mila</b> persone cercano qui!',
+  html: 'Più di <b>50 mila</b> persone supportate qui!',
 };
 
 const AGEV = { agevSearching: 'Cerchiamo <b>agevolazioni</b> sul mutuo', agevUnder: 36 };
@@ -1533,7 +1533,7 @@ const { default: finalV2 } = __req("js/steps/final-v2.js");
 const { mascotCLayers } = __req("js/components/mascot-c.js");
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
-  html: 'Più di <b>50 mila</b> persone cercano qui!',
+  html: 'Più di <b>50 mila</b> persone supportate qui!',
 };
 const AGEV = { agevSearching: 'Cerchiamo <b>agevolazioni</b> sul mutuo', agevUnder: 36 };
 
@@ -1886,7 +1886,7 @@ __exp.default = (copy = {}) => (ctx) => {
     title: 'Dove vuoi comprare casa?',
     label: 'Comune immobile',
     placeholder: 'Inizia a scrivere...',
-    // cityProof (v1.2): box "Più di 50 mila persone cercano qui!" solo per alcune città. Senza: niente box (v1/v1.1)
+    // cityProof (v1.2): box "Più di 50 mila persone supportate qui!" solo per alcune città. Senza: niente box (v1/v1.1)
     cityProof: null,
     ...copy,
   };

@@ -23,7 +23,7 @@ import { mascotCLayers } from '../components/mascot-c.js';
 
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
-  html: 'Più di <b>50 mila</b> persone cercano qui!',
+  html: 'Più di <b>50 mila</b> persone supportate qui!',
 };
 const AGEV = { agevSearching: 'Cerchiamo <b>agevolazioni</b> sul mutuo', agevUnder: 36 };
 

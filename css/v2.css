@@ -2,7 +2,7 @@
    Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */
 
 /* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
-html[data-variant="v2"] .intro-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+html[data-variant="v2"] .intro-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; } /* Figma: allineata in alto */
 html[data-variant="v2"] .intro-row .intro { flex: 1; min-width: 0; }
 html[data-variant="v2"] .title { font-size: 20px; line-height: 32px; }
 html[data-variant="v2"] .mascot {
@@ -48,24 +48,22 @@ html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 
   to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
 }
 
-/* ---------- Sirena del 100% (vettoriale) ---------- */
-.siren { display: inline-flex; width: 16px; height: 16px; margin-right: -1px; transform-origin: 50% 85%; }
-.siren svg { display: block; overflow: visible; }
-.siren-rays { opacity: 0; }
-/* Entrata quando il chip arriva al 100%: rimbalzo, oscillazione, due lampeggi, poi ferma */
-/* pop sul contenitore, oscillazione sull'svg: due animazioni di transform su elementi diversi, così non si sovrascrivono */
+/* ---------- Sirena del 100%: l'emoji 🚨 originale, solo animata ---------- */
+.siren { display: inline-flex; }
+.siren-emoji { display: inline-block; transform-origin: 50% 85%; }
+/* pop sul contenitore, oscillazione e bagliore sull'emoji: transform su elementi diversi, così non si sovrascrivono */
 .siren.is-new { animation: sirenPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.siren.is-new svg { transform-origin: 50% 85%; animation: sirenWobble 620ms ease-in-out 380ms both; }
-.siren.is-new .siren-rays { animation: sirenFlash 760ms ease-out 260ms both; }
-.siren.is-new .siren-body { animation: sirenGlow 760ms ease-out 260ms both; }
+.siren.is-new .siren-emoji { animation: sirenWobble 620ms ease-in-out 380ms both, sirenFlash 760ms ease-out 260ms both; }
 @keyframes sirenPop { from { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
 @keyframes sirenWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
-@keyframes sirenFlash { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: .15; } 55% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes sirenGlow { 0%, 100% { filter: none; } 15%, 55% { filter: brightness(1.25) saturate(1.15); } 35% { filter: none; } }
+@keyframes sirenFlash {
+  0%, 35%, 100% { filter: none; }
+  15%, 55% { filter: brightness(1.15) drop-shadow(0 0 3px rgba(255, 40, 40, .85)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html[data-variant="v2"] .screen.is-leaving,
   html[data-variant="v2"] .screen.is-leaving [data-intro-text],
   html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
-  .siren.is-new, .siren.is-new svg, .siren.is-new .siren-rays, .siren.is-new .siren-body { animation: none; }
+  .siren.is-new, .siren.is-new .siren-emoji { animation: none; }
 }

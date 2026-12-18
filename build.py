@@ -10,7 +10,9 @@ import json
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v2.css']
-PAGES = ['index.html', 'v1.1/index.html', 'v1.2/index.html', 'v2/index.html']  # una pagina per ogni versione con link proprio
+PAGES = ['index.html', 'v1.1/index.html', 'v1.2/index.html']  # una pagina per ogni versione con link proprio (repo newsurveyv1)
+# Siti pubblicati da repo separate: cartella -> riceve una copia di dist/ e il suo index.html viene aggiornato
+SITES = ['../sito-v2']  # v2: repo newsurveyv2
 
 IMPORT_RE = re.compile(r'^import\s+(.+?)\s+from\s+[\'"](.+?)[\'"];?\s*$', re.M)
 EXPORT_DECL_RE = re.compile(r'^export\s+(const|let|function|async function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -128,7 +130,17 @@ def main():
         html = open(ip, encoding='utf-8').read()
         html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
         open(ip, 'w', encoding='utf-8').write(html)
-    print('ok: dist/app.js, dist/app.css, versione', ver)
+    import shutil
+    for site in SITES:
+        sd = os.path.normpath(os.path.join(ROOT, site))
+        os.makedirs(os.path.join(sd, 'dist'), exist_ok=True)
+        for f in ('app.js', 'app.css'):
+            shutil.copyfile(os.path.join(ROOT, 'dist', f), os.path.join(sd, 'dist', f))
+        ip = os.path.join(sd, 'index.html')
+        html = open(ip, encoding='utf-8').read()
+        html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
+        open(ip, 'w', encoding='utf-8').write(html)
+    print('ok: dist/app.js, dist/app.css, versione', ver, '· siti:', ', '.join(SITES))
 
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@
 // - niente schermata "Cosa ottieni con la stima" (non c'è nel Figma v2)
 // - sirena vettoriale animata nel chip del 100%
 // - passaggio tra step: il cerchio resta fermo, i contenuti arrivano a cascata dal lato di navigazione
-// Link: .../v2/ (pagina v2/index.html) oppure ?v=v2
+// Link: https://danielecapoferri.github.io/newsurveyv2/ (cartella ../sito-v2, repo newsurveyv2) oppure ?v=v2 in locale
 
 import { h, asset } from '../core/dom.js';
 import { steps as base } from './base.js';

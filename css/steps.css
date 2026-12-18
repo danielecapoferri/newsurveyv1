@@ -153,7 +153,8 @@
 }
 
 /* Cuori in loop sopra il banner (Figma "Cuori / loop", 13,9 s) */
-.sp-hearts { position: absolute; left: -2.65px; top: -68.34px; width: 60px; height: 120px; pointer-events: none; }
+/* sopra il cerchio della mascotte (nel Figma il livello dei cuori sta sopra il banner): così escono dal suo cuore */
+.sp-hearts { position: absolute; left: -2.65px; top: -68.34px; width: 60px; height: 120px; pointer-events: none; z-index: 2; }
 .sp-heart {
   position: absolute; display: block;
   opacity: 0;

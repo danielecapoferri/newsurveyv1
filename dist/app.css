@@ -449,15 +449,17 @@ p { margin: 0; }
 .collapse.is-collapsed.eat-gap-24 { margin-top: -24px; }
 .collapse.is-collapsed.eat-gap-8  { margin-top: -8px; }
 
-/* Cambio testo nel toast: il vecchio esce, il nuovo entra */
-.swap-out { animation: swapOut 220ms var(--ease-in) both; }
-.swap-in  { animation: swapIn 360ms var(--ease-out-expo) both; }
-@keyframes swapOut { to { opacity: 0; transform: translateY(-6px); filter: blur(3px); } }
-@keyframes swapIn  { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
-.icon-swap-in { animation: iconIn 380ms var(--ease-back) both; }
-@keyframes iconIn { from { opacity: 0; transform: scale(.6) rotate(-12deg); } }
-.icon-swap-out { animation: iconOut 200ms var(--ease-in) both; }
-@keyframes iconOut { to { opacity: 0; transform: scale(.6); } }
+/* Cambio testo negli hint (toast tassi, agevolazioni): come l'hint dell'app (reference 2026-12-18).
+   Il testo vecchio scivola di poco verso destra e sparisce, il nuovo arriva da sinistra e compare:
+   stesso verso, tempi brevi, niente sfocatura, così i due testi non si mescolano. */
+.swap-out { animation: swapOut 160ms cubic-bezier(0.4, 0, 1, 1) both; }
+.swap-in  { animation: swapIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+@keyframes swapOut { to { opacity: 0; transform: translateX(8px); } }
+@keyframes swapIn  { from { opacity: 0; transform: translateX(-10px); } }
+.icon-swap-in { animation: iconIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+@keyframes iconIn { from { opacity: 0; transform: translateX(-6px) scale(.9); } }
+.icon-swap-out { animation: iconOut 160ms cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes iconOut { to { opacity: 0; transform: translateX(6px) scale(.9); } }
 
 /* Errore: piccolo shake sul feedback quando compare */
 .tf-feedback.is-new { animation: fbIn 260ms var(--ease-out-expo) both; }
@@ -721,8 +723,9 @@ html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 
 .siren { display: inline-flex; position: relative; line-height: 1; }
 .siren-emoji { display: inline-block; }
 .siren-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
-.siren.is-new { animation: sirenPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes sirenPop { from { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+/* misura sempre fissa (richiesta Daniele): niente rimbalzo d'entrata, solo una comparsa breve e poi il giro della lampada */
+.siren.is-new { animation: sirenIn 160ms ease-out both; }
+@keyframes sirenIn { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-variant="v2"] .screen.is-leaving,

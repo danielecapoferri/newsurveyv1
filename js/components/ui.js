@@ -69,12 +69,15 @@ export function banner() {
     if (k === key) return;
     const firstPaint = key === null || !animate;
     const prevIcon = iconBox.dataset.icon;
+    const prevHtml = text.lastElementChild?.innerHTML;
     key = k;
     el.classList.toggle('tone-blue', tone === 'blue');
     el.classList.toggle('tone-grey', tone === 'grey');
 
     // icona
     if (prevIcon !== iconName) {
+      // un cambio nuovo chiude subito quelli ancora in corso: mai più di due icone/testi insieme
+      iconBox.querySelectorAll('img.icon-swap-out').forEach((n) => n.remove());
       const oldImg = iconBox.querySelector('img:not(.icon-swap-out)');
       const img = icon(iconName);
       if (!firstPaint) {
@@ -85,16 +88,25 @@ export function banner() {
       iconBox.dataset.icon = iconName;
     }
 
-    // testo
+    // testo: se cambia solo il contenuto (es. le cifre mentre scrivi) e non il tipo di hint, nessuna animazione
+    // "tipo" = messaggio senza cifre: "Tassi più elevati oltre i 160.000€" e "...170.000€" sono lo stesso tipo
+    const kindOf = (s) => (s || '').replace(/[\d.,€%\s]+/g, '');
+    const sameKind = !firstPaint && prevIcon === iconName && kindOf(prevHtml) === kindOf(html);
+    if (sameKind) {
+      text.querySelectorAll('.is-leaving').forEach((n) => n.remove());
+      const cur = text.lastElementChild;
+      if (cur) { cur.innerHTML = html; return; }
+    }
     const span = h('span', { html });
-    const old = [...text.children].filter((c) => !c.classList.contains('is-leaving'));
+    text.querySelectorAll('.is-leaving').forEach((n) => n.remove());
+    const old = [...text.children];
     if (firstPaint) {
       text.replaceChildren(span);
     } else {
       old.forEach((o) => {
         o.classList.add('is-leaving', 'swap-out');
         o.addEventListener('animationend', () => o.remove(), { once: true });
-        setTimeout(() => o.remove(), 400);
+        setTimeout(() => o.remove(), 260);
       });
       span.classList.add('swap-in');
       text.appendChild(span);

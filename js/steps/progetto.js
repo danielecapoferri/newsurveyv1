@@ -33,7 +33,7 @@ export default (copy = {}) => (ctx) => {
     mutuoLabel: 'Importo mutuo',
     mutuoPh: 'Inserisci importo',
     greyIcon: 'emoji-sad', // icona del toast grigio (tassi più elevati / poche soluzioni). v1.2: 'emoji-meh'
-    sirenSvg: false, // v2: emoji 🚨 animata quando il chip arriva al 100%
+    sirenSvg: true, // emoji 🚨 animata (giro + loop) quando il chip arriva al 100%, in tutte le versioni
     ...copy,
   };
 

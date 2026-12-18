@@ -319,7 +319,7 @@ __defs["js/components/siren-native.js"] = (__exp) => {
 // Le posizioni di lente e riflettore sono quelle dell'emoji Apple (iPhone, Mac): sugli altri sistemi
 // l'emoji ha un altro disegno, quindi lì faccio solo il rimbalzo d'entrata.
 
-const NATIVE_SPIN = { delay: 700, duration: 1200, size: 12 }; // delay: il tempo di vedere la sirena ferma prima del giro
+const NATIVE_SPIN = { delay: 700, duration: 1200, size: 12, pause: 5000 }; // pause: sirena ferma tra un giro e l'altro (loop discreto) // delay: il tempo di vedere la sirena ferma prima del giro
 
 // misure relative al riquadro dei pixel visibili dell'emoji Apple (prese dall'emoji ingrandita)
 const GEO = {
@@ -455,11 +455,16 @@ function animateNativeSiren(host) {
   // a fine giro la tela resta, con l'emoji ferma: nessuno scambio tela/testo, quindi la misura non cambia mai
   const finish = () => { mix = 0; draw(th0); };
   draw(th0);
-  const t0 = performance.now() + NATIVE_SPIN.delay;
+  let t0 = performance.now() + NATIVE_SPIN.delay;
   const tick = (now) => {
     if (!out.isConnected) return;
     const p = Math.min(1, Math.max(0, (now - t0) / NATIVE_SPIN.duration));
-    if (p >= 1) return finish();           // fine giro: di nuovo l'emoji vera
+    if (p >= 1) {                          // fine giro: emoji ferma, pausa, poi un altro giro (loop finché la sirena è a schermo)
+      finish();
+      t0 = now + NATIVE_SPIN.pause;
+      setTimeout(() => { if (out.isConnected) requestAnimationFrame(tick); }, NATIVE_SPIN.pause - 50);
+      return;
+    }
     mix = smooth(0, 0.14, p) * (1 - smooth(0.86, 1, p));
     draw(th0 + 2 * Math.PI * ease(p));
     requestAnimationFrame(tick);
@@ -2249,7 +2254,7 @@ __exp.default = (copy = {}) => (ctx) => {
     mutuoLabel: 'Importo mutuo',
     mutuoPh: 'Inserisci importo',
     greyIcon: 'emoji-sad', // icona del toast grigio (tassi più elevati / poche soluzioni). v1.2: 'emoji-meh'
-    sirenSvg: false, // v2: emoji 🚨 animata quando il chip arriva al 100%
+    sirenSvg: true, // emoji 🚨 animata (giro + loop) quando il chip arriva al 100%, in tutte le versioni
     ...copy,
   };
 

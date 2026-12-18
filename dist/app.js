@@ -452,11 +452,12 @@ function animateNativeSiren(host) {
   let mix = 0;
   const smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 
-  const finish = () => { out.remove(); emoji.style.visibility = ''; };
+  // a fine giro la tela resta, con l'emoji ferma: nessuno scambio tela/testo, quindi la misura non cambia mai
+  const finish = () => { mix = 0; draw(th0); };
   draw(th0);
   const t0 = performance.now() + NATIVE_SPIN.delay;
   const tick = (now) => {
-    if (!out.isConnected) return finish();
+    if (!out.isConnected) return;
     const p = Math.min(1, Math.max(0, (now - t0) / NATIVE_SPIN.duration));
     if (p >= 1) return finish();           // fine giro: di nuovo l'emoji vera
     mix = smooth(0, 0.14, p) * (1 - smooth(0.86, 1, p));

@@ -5,8 +5,9 @@
 **Versioni online:**
 - v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola)
 - v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, il titolo compare intero prima degli altri elementi)
+- v1.2: https://danielecapoferri.github.io/newsurveyv1/v1.2/ (Figma del 2026-12-18: titolo come la v1.1, box città con animazione dei volti, nuovi testi e box agevolazioni nei dati anagrafici, schermata "Cosa ottieni con la stima" per fase)
 
-Le due versioni usano lo stesso codice: una modifica agli step o agli stili vale per entrambe. La differenza sta in `js/flows/v1-1.js` (`titleEffect: 'block'`).
+Le versioni usano lo stesso codice. La v1.1 cambia solo l'ingresso del titolo (`js/flows/v1-1.js`, `titleEffect: 'block'`). La v1.2 (`js/flows/v1-2.js`) attiva in più opzioni che la v1 e la v1.1 non usano: `cityProof` in comune.js, `agevSearching`/`agevUnder` in anagrafici.js, lo step nuovo `js/steps/benefici.js` e la barra ricalcolata.
 
 Prototipo navigabile del survey mutuo prima/seconda casa, fedele al Figma "Survey Web" (sezione Survey, 2026-12-15).
 Funziona da 375 a 768 px: il layout si allarga, non scala. HTML, CSS e JavaScript, senza niente da installare.

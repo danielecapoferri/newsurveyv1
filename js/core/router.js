@@ -40,7 +40,7 @@ export function createRouter({ flow, state, mount }) {
     el.classList.add('screen');
     el.dataset.step = step.id;
 
-    header.update(step);
+    header.update(step, state);
 
     const prev = current;
     current = { step, el };
@@ -143,11 +143,12 @@ function buildHeader(onBack) {
   const el = h('header', { class: 'app-header' }, h('div', { class: 'hdr' }, back, bar));
   return {
     el,
-    update(step) {
+    update(step, state) {
       const cfg = step.header ?? {};
       el.classList.toggle('is-hidden', cfg === false);
       back.style.display = cfg.back === false ? 'none' : '';
-      const p = step.progress ?? 0;
+      // progress può essere un numero o una funzione delle risposte (es. percorsi con step saltati)
+      const p = (typeof step.progress === 'function' ? step.progress(state) : step.progress) ?? 0;
       fill.style.width = `${p}%`;
       bar.setAttribute('aria-valuenow', p);
     },

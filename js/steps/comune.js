@@ -1,4 +1,4 @@
-import { h } from '../core/dom.js';
+import { h, asset, collapsible } from '../core/dom.js';
 import { norm } from '../core/format.js';
 import { intro, button } from '../components/ui.js';
 import { textField } from '../components/fields.js';
@@ -14,8 +14,33 @@ export default (copy = {}) => (ctx) => {
     title: 'Dove vuoi comprare casa?',
     label: 'Comune immobile',
     placeholder: 'Inizia a scrivere...',
+    // cityProof (v1.2): box "Più di 50 mila persone cercano qui!" solo per alcune città. Senza: niente box (v1/v1.1)
+    cityProof: null,
     ...copy,
   };
+
+  let proof = null;
+  if (c.cityProof) {
+    const avatars = h('div', { class: 'proof-avatars', 'aria-hidden': 'true' },
+      ['1', '2'].map((n) => h('span', { class: 'proof-av' }, h('img', { src: asset(`assets/img/avatar/${n}.png`), alt: '' }))),
+      h('span', { class: 'proof-av is-last' }, h('img', { src: asset('assets/img/avatar/3.png'), alt: '' })));
+    const box = h('div', { class: 'proof' }, avatars, h('p', { class: 'proof-text', html: c.cityProof.html }));
+    const wrap = collapsible(box, { eatGap: 16 });
+    const cities = new Set(c.cityProof.cities);
+    let shown = false;
+    proof = {
+      el: wrap,
+      // animate: false quando si rientra nello step con la città già scelta
+      sync(label, { animate = true } = {}) {
+        const on = !!label && cities.has(comuneName(label));
+        if (on === shown) return;
+        shown = on;
+        wrap.setOpen(on);
+        box.classList.remove('is-playing');
+        if (on && animate) { void box.offsetWidth; box.classList.add('is-playing'); }
+      },
+    };
+  }
 
   const field = textField({ label: c.label, placeholder: c.placeholder, iconLeft: 'map-pin', autocapitalize: 'words', enterkeyhint: 'search', value: ctx.get('comune') });
   field.input.setAttribute('role', 'combobox');
@@ -50,11 +75,12 @@ export default (copy = {}) => (ctx) => {
     closeList();
     field.input.blur();
     cta.setEnabled(true);
+    proof?.sync(label);
   }
 
   field.onInput((v) => {
     // se modifico il testo dopo aver scelto, la scelta non vale più
-    if (selected() && v !== selected()) ctx.set('comune', undefined);
+    if (selected() && v !== selected()) { ctx.set('comune', undefined); proof?.sync(null); }
     cta.setEnabled(!!selected() && v === selected());
     if (v.trim().length >= COMUNE_RULES.minChars) openList(v); else closeList();
   });
@@ -64,6 +90,7 @@ export default (copy = {}) => (ctx) => {
     if (!selected() && v.trim().length >= COMUNE_RULES.minChars) openList(v);
   });
   cta.setEnabled(!!selected());
+  proof?.sync(selected(), { animate: false });
 
   field.el.dataset.reveal = '';
   cta.dataset.reveal = '';
@@ -71,7 +98,7 @@ export default (copy = {}) => (ctx) => {
   return h('section', {},
     h('div', { class: 'stack gap-32' },
       intro(c.eyebrow, c.title),
-      field.el,
+      proof ? h('div', { class: 'stack gap-16' }, field.el, proof.el) : field.el,
       cta));
 };
 

@@ -34,14 +34,20 @@ export default ({ holder = 1, ...copy } = {}) => (ctx) => {
   const c = holder === 1
     ? { eyebrow: 'Ok! Passiamo a te', title: 'Per chi simuliamo la rata?', agevolazioni: '<b>Agevolazioni</b> disponibili per te' }
     : { eyebrow: 'Perfetto!', title: 'Come si chiama?', agevolazioni: '<b>Agevolazioni</b> disponibili' };
-  Object.assign(c, copy);
+  // agevSearching (v1.2): il box c'è sempre. Parte con "Cerchiamo agevolazioni…" e passa a "disponibili"
+  // solo con data valida e età sotto agevUnder (es. 36 = fino a 35 anni compiuti). Senza: comportamento v1/v1.1.
+  const { agevSearching, agevUnder, ...texts } = copy;
+  Object.assign(c, texts);
+  const agevOk = (age) => (agevUnder != null ? age < agevUnder : age <= ANAG_RULES.agevolazioniMaxAge);
 
   const nome = textField({ label: 'Nome e Cognome', placeholder: 'Nome', autocomplete: holder === 1 ? 'given-name' : 'off', autocapitalize: 'words', value: ctx.get(p + 'nome') });
   const cognome = textField({ placeholder: 'Cognome', autocomplete: holder === 1 ? 'family-name' : 'off', autocapitalize: 'words', value: ctx.get(p + 'cognome') });
   const data = dateField({ label: 'Data di nascita', value: ctx.get(p + 'nascita') });
   const agev = banner();
-  agev.set({ tone: 'blue', iconName: 'check-circle', html: c.agevolazioni }, { animate: false });
-  const agevWrap = collapsible(agev.el, { eatGap: 16 });
+  const AGEV_OK = { tone: 'blue', iconName: 'check-circle', html: c.agevolazioni };
+  const AGEV_SEARCH = { tone: 'blue', iconName: 'info', html: agevSearching };
+  agev.set(agevSearching ? AGEV_SEARCH : AGEV_OK, { animate: false });
+  const agevWrap = agevSearching ? agev.el : collapsible(agev.el, { eatGap: 16 });
   const cta = button('Prosegui', () => ctx.next());
 
   const shown = { nome: !!ctx.get(p + 'nome'), cognome: !!ctx.get(p + 'cognome'), data: !!ctx.get(p + 'nascita') };
@@ -66,7 +72,9 @@ export default ({ holder = 1, ...copy } = {}) => (ctx) => {
     data.setError(dE.msg && (shown.data || dE.immediate) ? dE.msg : '');
 
     const r = !dE.msg && d.length === 10 ? parseDate(d) : null;
-    agevWrap.setOpen(!!r && r.age <= ANAG_RULES.agevolazioniMaxAge);
+    const ok = !!r && agevOk(r.age);
+    if (agevSearching) agev.set(ok ? AGEV_OK : AGEV_SEARCH);
+    else agevWrap.setOpen(ok);
 
     ctx.set(p + 'nome', n.trim() || undefined);
     ctx.set(p + 'cognome', s.trim() || undefined);
@@ -80,7 +88,7 @@ export default ({ holder = 1, ...copy } = {}) => (ctx) => {
   data.onBlur((v) => { if (v) shown.data = true; evaluate(); });
   evaluate();
 
-  [nome.el, cognome.el, data.el, cta].forEach((e) => (e.dataset.reveal = ''));
+  [nome.el, cognome.el, data.el, agevSearching ? agev.el : null, cta].filter(Boolean).forEach((e) => (e.dataset.reveal = ''));
 
   return h('section', {},
     h('div', { class: 'stack gap-24' },

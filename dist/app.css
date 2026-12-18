@@ -543,3 +543,120 @@ p { margin: 0; }
 .screen.is-final.is-done .ill,
 .screen.is-final.is-done .ill-badge { opacity: 1; }
 .screen.is-final.is-done .final-sheet { transform: none; }
+
+/* ============ v1.2 · Comune: "Più di 50 mila persone cercano qui!" ============ */
+.proof {
+  display: flex; align-items: center; gap: 8px;
+  height: 52px; padding: 12px;
+  border-radius: var(--r-card);
+  background: var(--bg-primary-low);
+}
+.proof-avatars { display: flex; align-items: center; flex: none; }
+.proof-av {
+  position: relative; width: 26px; height: 26px; flex: none;
+  border-radius: 65px; border: 1.857px solid var(--bg-primary-low);
+  margin-right: -6px;
+}
+.proof-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 65px; }
+/* terzo avatar: nel Figma è un'immagine che include già il bordo */
+.proof-av.is-last { border: 0; margin-right: 0; }
+.proof-av.is-last img { inset: auto; left: -7.14%; top: -7.14%; width: 114.28%; height: 114.28%; border-radius: 0; }
+.proof-text { flex: 1; min-width: 0; font-size: 14px; line-height: 24px; color: var(--content-main-medium); }
+.proof-text b { font-weight: 500; }
+
+/* Animazione: mentre il box si apre, i tre volti entrano uno dopo l'altro con un piccolo "pop"
+   (si ingrandiscono appena oltre la misura e si assestano), poi il testo. Una volta sola, niente loop. */
+.proof.is-playing .proof-av { animation: avPop 560ms var(--ease-back) both; }
+.proof.is-playing .proof-av:nth-child(1) { animation-delay: 140ms; }
+.proof.is-playing .proof-av:nth-child(2) { animation-delay: 230ms; }
+.proof.is-playing .proof-av:nth-child(3) { animation-delay: 320ms; }
+.proof.is-playing .proof-text { animation: proofText 520ms var(--ease-out-expo) 260ms both; }
+@keyframes avPop {
+  0%   { opacity: 0; transform: scale(.4); }
+  55%  { opacity: 1; transform: scale(1.14); z-index: 2; }
+  100% { opacity: 1; transform: scale(1); z-index: 0; }
+}
+@keyframes proofText { from { opacity: 0; transform: translateX(-4px); } }
+
+/* ============ v1.2 · "Cosa ottieni con la stima" (dopo fase / tempo di acquisto) ============ */
+.screen.is-benefici {
+  min-height: calc(100dvh - var(--header-h));
+  justify-content: space-between;
+  gap: 32px;
+}
+.benefici { display: flex; flex-direction: column; gap: 24px; }
+.beneficio { display: flex; align-items: center; gap: 16px; }
+.beneficio-icon {
+  width: 48px; height: 48px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-pill); background: var(--bg-primary-low);
+}
+.beneficio-title { font-size: 16px; line-height: 26px; font-weight: 500; color: var(--content-main-high); }
+.beneficio-sub { font-size: 14px; line-height: 24px; color: var(--content-main-medium); }
+
+.sp-banner {
+  position: relative;
+  display: flex; align-items: center; gap: 16px;
+  height: 76px; padding: 0 16px;
+  border-radius: var(--r-card);
+  background: var(--bg-primary-low);
+}
+.sp-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-primary); }
+.sp-text { font-size: 13px; line-height: 20px; color: var(--content-main-medium); }
+
+/* Mascotte con i cuori (layer del Figma, stesse posizioni) */
+.sp-immo {
+  position: relative; width: 50.909px; height: 50.909px; flex: none;
+  border-radius: 141.414px; background: var(--bg-main); overflow: hidden;
+  transform: scaleX(-1); isolation: isolate;
+}
+.sp-immo-m { position: absolute; left: -25.77px; top: -14.71px; width: 100px; height: 100px; transform: scaleX(-1); }
+.sp-l { position: absolute; }
+.sp-l > img, .sp-l > .sp-in > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+.sp-in { position: absolute; }
+.sp-l.is-darken { mix-blend-mode: darken; }
+.sp-l.is-multiply { mix-blend-mode: multiply; }
+.sp-l.is-masked {
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: 44.486px 51.306px; mask-size: 44.486px 51.306px;
+  mask-mode: alpha; mask-clip: no-clip; -webkit-mask-clip: no-clip;
+}
+
+/* Cuori in loop sopra il banner (Figma "Cuori / loop", 13,9 s) */
+.sp-hearts { position: absolute; left: -2.65px; top: -68.34px; width: 60px; height: 120px; pointer-events: none; }
+.sp-heart {
+  position: absolute; display: block;
+  opacity: 0;
+  transform: translateX(var(--hx)) translateY(var(--hy)) scale(var(--hs));
+  transform-origin: 50% 50%;
+  animation-duration: 13.9s; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@property --hs { syntax: '<number>'; initial-value: 1; inherits: false; }
+@property --hx { syntax: '<length>'; initial-value: 0px; inherits: false; }
+@property --hy { syntax: '<length>'; initial-value: 0px; inherits: false; }
+.sp-heart.a { left: 22.49px; top: 93.09px; width: 13.273px; height: 12.769px; --hs: .45; --hx: 0.873px; --hy: 4.525px; animation-name: hA-o, hA-s, hA-x, hA-y; }
+.sp-heart.b { left: 27.97px; top: 42.2px; width: 11.818px; height: 11.37px; --hs: .45; --hx: -3.872px; --hy: 56.115px; animation-name: hB-o, hB-s, hB-x, hB-y; }
+.sp-heart.c { left: 29.51px; top: 40.46px; width: 16.364px; height: 15.743px; --hs: .45; --hx: -7.687px; --hy: 55.671px; animation-name: hC-o, hC-s, hC-x, hC-y; }
+.sp-heart.d { left: 25.5px; top: 59.63px; width: 14.273px; height: 13.731px; --hs: .45; --hx: -2.631px; --hy: 37.505px; animation-name: hD-o, hD-s, hD-x, hD-y; }
+.sp-heart.e { left: 17.56px; top: 53.4px; width: 12.455px; height: 11.982px; --hs: .45; --hx: 6.217px; --hy: 44.611px; animation-name: hE-o, hE-s, hE-x, hE-y; }
+/* Keyframe dei cuori, generati dai dati di animazione del Figma (node 15559:69964) */
+@keyframes hA-o { 0% { opacity: 0; } 13.525% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 16.046% { opacity: 0.7; } 20.142% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 29.281% { opacity: 0; } 32.878% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 35.583% { opacity: 0.7; } 39.978% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 49.784% { opacity: 0; } 73.525% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 76.276% { opacity: 0.7; } 80.747% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 90.719% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hA-s { 0% { --hs: 0.45; } 13.525% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 19.04% { animation-timing-function: step-end; --hs: 1; } 32.878% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 38.795% { animation-timing-function: step-end; --hs: 1; } 73.525% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 79.543% { --hs: 1; } 100% { --hs: 1; } }
+@keyframes hA-x { 0% { --hx: 0.873px; } 13.525% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 0.873px; } 20.615% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -7.127px; } 29.281% { animation-timing-function: step-end; --hx: -10.127px; } 32.878% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 0.873px; } 40.486% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -5.127px; } 49.784% { animation-timing-function: step-end; --hx: -9.127px; } 73.525% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 0.873px; } 81.263% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.873px; } 90.719% { --hx: 8.873px; } 100% { --hx: 8.873px; } }
+@keyframes hA-y { 0% { --hy: 4.525px; } 13.525% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 4.525px; } 29.281% { animation-timing-function: step-end; --hy: -45.475px; } 32.878% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 4.525px; } 49.784% { animation-timing-function: step-end; --hy: -52.475px; } 73.525% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 4.525px; } 90.719% { --hy: -44.475px; } 100% { --hy: -44.475px; } }
+@keyframes hB-o { 0% { opacity: 0; } 8.993% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 11.698% { opacity: 0.7; } 16.094% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 25.899% { opacity: 0; } 45.396% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 47.871% { opacity: 0.7; } 51.892% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 60.863% { opacity: 0; } 70% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 72.717% { opacity: 0.7; } 77.131% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 86.978% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hB-s { 0% { --hs: 0.45; } 8.993% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 14.91% { animation-timing-function: step-end; --hs: 1; } 45.396% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 50.809% { animation-timing-function: step-end; --hs: 1; } 70% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 75.942% { --hs: 1; } 100% { --hs: 1; } }
+@keyframes hB-x { 0% { --hx: -3.872px; } 8.993% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -3.872px; } 16.601% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 2.128px; } 25.899% { animation-timing-function: step-end; --hx: 5.128px; } 45.396% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -3.872px; } 52.356% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 2.128px; } 60.863% { animation-timing-function: step-end; --hx: 6.128px; } 70% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -3.872px; } 77.64% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -7.872px; } 86.978% { --hx: -10.872px; } 100% { --hx: -10.872px; } }
+@keyframes hB-y { 0% { --hy: 56.115px; } 8.993% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 56.115px; } 25.899% { animation-timing-function: step-end; --hy: 8.115px; } 45.396% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 56.115px; } 60.863% { animation-timing-function: step-end; --hy: 4.115px; } 70% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 56.115px; } 86.978% { --hy: 3.115px; } 100% { --hy: 3.115px; } }
+@keyframes hC-o { 0% { opacity: 0; } 1.079% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 3.83% { opacity: 0.7; } 8.301% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 18.273% { opacity: 0; } 49.856% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 52.377% { opacity: 0.7; } 56.473% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 65.612% { opacity: 0; } 82.302% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 85.007% { opacity: 0.7; } 89.403% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 99.209% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hC-s { 0% { --hs: 0.45; } 1.079% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 7.097% { animation-timing-function: step-end; --hs: 1; } 49.856% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 55.371% { animation-timing-function: step-end; --hs: 1; } 82.302% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 88.219% { --hs: 1; } 100% { --hs: 1; } }
+@keyframes hC-x { 0% { --hx: -7.687px; } 1.079% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -7.687px; } 8.817% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -4.687px; } 18.273% { animation-timing-function: step-end; --hx: 0.313px; } 49.856% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -7.687px; } 56.946% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -12.687px; } 65.612% { animation-timing-function: step-end; --hx: -17.687px; } 82.302% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -7.687px; } 89.91% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -1.687px; } 99.209% { --hx: -0.687px; } 100% { --hx: -0.687px; } }
+@keyframes hC-y { 0% { --hy: 55.671px; } 1.079% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 55.671px; } 18.273% { animation-timing-function: step-end; --hy: -1.329px; } 49.856% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 55.671px; } 65.612% { animation-timing-function: step-end; --hy: 3.671px; } 82.302% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 55.671px; } 99.209% { --hy: 3.671px; } 100% { --hy: 3.671px; } }
+@keyframes hD-o { 0% { opacity: 0; } 17.914% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 20.55% { opacity: 0.7; } 24.833% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 34.388% { opacity: 0; } 41.007% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 43.62% { opacity: 0.7; } 47.866% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 57.338% { opacity: 0; } 66.115% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 68.797% { opacity: 0.7; } 73.155% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 82.878% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hD-s { 0% { --hs: 0.45; } 17.914% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 23.68% { animation-timing-function: step-end; --hs: 1; } 41.007% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 46.723% { animation-timing-function: step-end; --hs: 1; } 66.115% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 71.982% { --hs: 1; } 100% { --hs: 1; } }
+@keyframes hD-x { 0% { --hx: -2.631px; } 17.914% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -2.631px; } 25.327% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 1.369px; } 34.388% { animation-timing-function: step-end; --hx: 7.369px; } 41.007% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -2.631px; } 48.356% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -5.631px; } 57.338% { animation-timing-function: step-end; --hx: -9.631px; } 66.115% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -2.631px; } 73.658% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 0.369px; } 82.878% { --hx: 5.369px; } 100% { --hx: 5.369px; } }
+@keyframes hD-y { 0% { --hy: 37.505px; } 17.914% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 37.505px; } 34.388% { animation-timing-function: step-end; --hy: -7.495px; } 41.007% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 37.505px; } 57.338% { animation-timing-function: step-end; --hy: -14.495px; } 66.115% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 37.505px; } 82.878% { --hy: -16.495px; } 100% { --hy: -16.495px; } }
+@keyframes hE-o { 0% { opacity: 0; } 4.82% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 7.571% { opacity: 0.7; } 12.042% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 22.014% { opacity: 0; } 36.547% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 39.125% { opacity: 0.7; } 43.315% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 52.662% { opacity: 0; } 77.626% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0; } 80.147% { opacity: 0.7; } 84.243% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); opacity: 0.7; } 93.381% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hE-s { 0% { --hs: 0.45; } 4.82% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 10.838% { animation-timing-function: step-end; --hs: 1; } 36.547% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 42.187% { animation-timing-function: step-end; --hs: 1; } 77.626% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 83.14% { --hs: 1; } 100% { --hs: 1; } }
+@keyframes hE-x { 0% { --hx: 6.217px; } 4.82% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 12.558% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 3.217px; } 22.014% { animation-timing-function: step-end; --hx: -2.783px; } 36.547% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 43.799% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 13.217px; } 52.662% { animation-timing-function: step-end; --hx: 17.217px; } 77.626% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 84.716% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -0.783px; } 93.381% { --hx: -4.783px; } 100% { --hx: -4.783px; } }
+@keyframes hE-y { 0% { --hy: 44.611px; } 4.82% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 22.014% { animation-timing-function: step-end; --hy: -5.389px; } 36.547% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 52.662% { animation-timing-function: step-end; --hy: -12.389px; } 77.626% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 93.381% { --hy: 0.611px; } 100% { --hy: 0.611px; } }

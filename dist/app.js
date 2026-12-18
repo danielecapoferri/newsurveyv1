@@ -338,29 +338,27 @@ function animateNativeSiren(host) {
   if (!host || !isAppleEmoji() || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const emoji = host.querySelector('.siren-emoji');
   if (!emoji) return;
+  // misura FISSA, indipendente da come il telefono misura il testo dell'emoji:
+  // disegno l'emoji grande in memoria, la ritaglio sulla sua sagoma e la porto a GLYPH_H px di altezza
+  const GLYPH_H = 13, BOX = 15;                 // px css: altezza della sirena e riquadro nella chip
   const dpr = Math.max(2, Math.min(4, window.devicePixelRatio || 2));
-  // misura di layout (non quella visiva: all'avvio il rimbalzo d'entrata la rimpicciolisce)
-  const box = { width: emoji.offsetWidth, height: emoji.offsetHeight };
-  if (!box.width || !box.height) return;
-  const W = Math.round(box.width * dpr * 2), H = Math.round(box.height * dpr * 2); // 2x per nitidezza
-  const font = getComputedStyle(emoji).fontSize;
-  const fs = parseFloat(font) * dpr * 2;
-
-  // 1. l'emoji vera su una tela, alla stessa posizione del testo
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const BIG = 200, big = mk(BIG, BIG), bg = big.getContext('2d');
+  bg.font = '160px "Apple Color Emoji", system-ui, sans-serif'; bg.textBaseline = 'middle'; bg.textAlign = 'center';
+  bg.fillText('🚨', BIG / 2, BIG / 2);
+  const bd = bg.getImageData(0, 0, BIG, BIG).data;
+  let bx0 = BIG, by0 = BIG, bx1 = 0, by1 = 0;
+  for (let y = 0; y < BIG; y++) for (let x = 0; x < BIG; x++) if (bd[(y * BIG + x) * 4 + 3] > 20) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+  if (bx1 <= bx0 || by1 <= by0) return;
+  const W = Math.round(BOX * dpr * 2), H = W;   // 2x per nitidezza
   const glyph = mk(W, H);
   const g = glyph.getContext('2d');
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  g.font = `${fs}px "Apple Color Emoji", system-ui, sans-serif`;
-  const m = g.measureText('🚨');
-  const baseline = (H + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-  g.fillText('🚨', (W - m.width) / 2, baseline);
-
-  // 2. riquadro dei pixel visibili
+  const gh = GLYPH_H * dpr * 2, gw = gh * (bx1 - bx0) / (by1 - by0);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(big, bx0, by0, bx1 - bx0, by1 - by0, (W - gw) / 2, (H - gh) / 2, gw, gh);
   const data = g.getImageData(0, 0, W, H).data;
-  let x0 = W, y0 = H, x1 = 0, y1 = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 <= x0 || y1 <= y0) return;
+  const x0 = Math.round((W - gw) / 2), x1 = Math.round((W + gw) / 2), y0 = Math.round((H - gh) / 2), y1 = Math.round((H + gh) / 2);
+  const box = { width: BOX, height: BOX };
   const bw = x1 - x0, bh = y1 - y0;
   const P = (fx, fy) => ({ x: x0 + fx * bw, y: y0 + fy * bh });
 
@@ -403,7 +401,9 @@ function animateNativeSiren(host) {
   out.style.width = `${box.width}px`; out.style.height = `${box.height}px`;
   const o = out.getContext('2d');
   const layer = mk(W, H); const l = layer.getContext('2d');
-  emoji.style.visibility = 'hidden';
+  // la tela prende il posto del testo nel flusso (niente sovrapposizioni, misura fissa BOX x BOX)
+  out.style.position = 'static';
+  emoji.style.display = 'none';
   host.appendChild(out);
 
   const AX = P(GEO.axis, 0).x;

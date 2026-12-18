@@ -32,6 +32,7 @@ export default (copy = {}) => (ctx) => {
     mutuoLabel: 'Importo mutuo',
     mutuoPh: 'Inserisci importo',
     greyIcon: 'emoji-sad', // icona del toast grigio (tassi più elevati / poche soluzioni). v1.2: 'emoji-meh'
+    sirenSvg: false, // v2: sirena vettoriale animata al posto dell'emoji 🚨 nel chip del 100%
     ...copy,
   };
 
@@ -41,6 +42,9 @@ export default (copy = {}) => (ctx) => {
   toast.el.classList.add('is-tall');
   const toastWrap = collapsible(toast.el, { eatGap: 16 });
   const cta = button('Prosegui', () => ctx.next());
+
+  // la sirena si anima solo quando il chip arriva al 100%, non a ogni tasto
+  let lastPct = null;
 
   // l'errore di relazione (mutuo > prezzo) si mostra sul campo che si sta modificando
   let relationOwner = 'mutuo';
@@ -78,9 +82,11 @@ export default (copy = {}) => (ctx) => {
       const ltv = m / p;
       const pct = Math.round(ltv * 100);
       // emoji d'allarme solo quando il chip mostra esattamente 100% (richiesta Daniele)
-      const flag = pct === 100 ? '<span class="flag">🚨</span>' : '';
+      let flag = '';
+      if (pct === 100) flag = c.sirenSvg ? sirenHTML(lastPct !== 100) : '<span class="flag">🚨</span>';
       mutuo.setChip(`${flag}<b>${pct}%</b> della casa`);
-    } else mutuo.setChip(null);
+      lastPct = pct;
+    } else { mutuo.setChip(null); lastPct = null; }
 
     // toast tassi: solo con prezzo casa valido e nessun errore visibile
     const canToast = pOk && !showP && !showM && !(m != null && m > p);
@@ -120,3 +126,20 @@ export default (copy = {}) => (ctx) => {
         h('div', { class: 'stack gap-16' }, mutuo.el, toastWrap)),
       cta));
 };
+
+// Sirena in vettoriale (stile emoji 🚨): cupola rossa con riflesso, base scura, raggi di luce.
+// Con animate=true entra con un piccolo rimbalzo, oscilla e lampeggia due volte, poi si ferma.
+export function sirenHTML(animate) {
+  return `<span class="siren${animate ? ' is-new' : ''}" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16">
+  <g class="siren-rays" stroke="#FFB020" stroke-width="1.6" stroke-linecap="round">
+    <path d="M12 1.6v2.6"/><path d="M4.1 4.6l1.8 1.8"/><path d="M19.9 4.6l-1.8 1.8"/><path d="M1.6 11.4h2.5"/><path d="M19.9 11.4h2.5"/>
+  </g>
+  <g class="siren-body">
+    <path d="M6.2 17.2V12a5.8 5.8 0 0 1 11.6 0v5.2z" fill="#E8202E"/>
+    <path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8v5.2h-2.6V12A5.8 5.8 0 0 0 12 6.2z" fill="#B5121D" opacity=".55"/>
+    <path d="M8.6 15.6v-3.4a3.4 3.4 0 0 1 2.2-3.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
+    <rect x="4.2" y="17.2" width="15.6" height="3.6" rx="1.2" fill="#3A4048"/>
+    <rect x="4.2" y="17.2" width="15.6" height="1.3" rx=".65" fill="#5B636D"/>
+  </g>
+</svg></span>`;
+}

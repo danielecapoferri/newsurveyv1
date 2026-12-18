@@ -43,11 +43,12 @@ function revealItem(el, delay) {
  * first: true se lo step non è mai stato visto.
  * titleEffect: 'words' = parola per parola (v1) · 'block' = titolo intero con lo stesso effetto degli altri elementi (v1.1)
  */
-export function playIntro(root, { first, delay = 0, titleEffect = 'words' } = {}) {
+export function playIntro(root, { first, delay = 0, titleEffect = 'words', dir = 1, navigated = false } = {}) {
   const eyebrow = root.querySelector('[data-eyebrow]');
   const title = root.querySelector('[data-title]');
   const items = [...root.querySelectorAll('[data-reveal]')];
 
+  if (titleEffect === 'v2') return playIntroV2(root, { dir, navigated });
   if (!first) return 0;
 
   let t = delay;
@@ -68,4 +69,37 @@ export function playIntro(root, { first, delay = 0, titleEffect = 'words' } = {}
   const start = titleEnd + (titleEffect === 'block' ? TIMING.itemsAfterBlockTitle : TIMING.itemsAfterTitle);
   items.forEach((el, i) => revealItem(el, start + i * TIMING.itemStagger));
   return start + items.length * TIMING.itemStagger + 640;
+}
+
+// ---------- v2: ingresso a cascata nella direzione di navigazione ----------
+// La schermata non scorre tutta: il cerchio con la mascotte resta fermo e cambia in dissolvenza,
+// testi e campi arrivano dal lato da cui si va (da destra avanti, da sinistra indietro).
+export const V2_TIMING = {
+  start: 110,       // ms: lascia uscire prima la schermata precedente (esce in 180 ms)
+  firstLoad: 60,    // ms: al primo caricamento
+  stagger: 50,      // ms tra un elemento e il successivo
+  duration: 560,
+  distance: 32,     // px di scorrimento orizzontale
+  mascot: 380,
+  ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
+};
+
+function playIntroV2(root, { dir, navigated }) {
+  const T = V2_TIMING;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const start = navigated ? T.start : T.firstLoad;
+  const mascot = root.querySelector('[data-mascot]');
+  const text = root.querySelector('[data-intro-text]');
+  const items = [text, ...root.querySelectorAll('[data-reveal]')].filter(Boolean);
+  const run = (el, kf, opts) => el.animate(kf, { fill: 'backwards', easing: T.ease, ...opts });
+  if (reduce) {
+    [mascot, ...items].filter(Boolean).forEach((el) => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 0 }));
+    return 200;
+  }
+  if (mascot) run(mascot, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: T.mascot, delay: start - 30 });
+  items.forEach((el, i) => run(el,
+    [{ opacity: 0, transform: `translateX(${dir * T.distance}px)`, filter: 'blur(3px)' },
+     { opacity: 1, transform: 'translateX(0)', filter: 'blur(0)' }],
+    { duration: T.duration, delay: start + i * T.stagger }));
+  return start + items.length * T.stagger + T.duration;
 }

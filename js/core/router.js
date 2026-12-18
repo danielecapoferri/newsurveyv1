@@ -39,6 +39,8 @@ export function createRouter({ flow, state, mount }) {
     const el = step.render(ctx);
     el.classList.add('screen');
     el.dataset.step = step.id;
+    // le varianti possono arricchire lo step (es. v2: mascotte nel cerchio accanto al titolo)
+    flow.decorate?.(el, step, ctx);
 
     header.update(step, state);
 
@@ -52,8 +54,10 @@ export function createRouter({ flow, state, mount }) {
     if (prev && dir) {
       const dx = dir > 0 ? '28%' : '-28%';
       prev.el.style.setProperty('--dx', dx);
+      prev.el.style.setProperty('--dir', dir > 0 ? '1' : '-1');
       prev.el.style.setProperty('--sy', `${-sy}px`);
       el.style.setProperty('--dx', dx);
+      el.style.setProperty('--dir', dir > 0 ? '1' : '-1');
       prev.el.classList.add('is-leaving');
       el.classList.add('is-entering');
       stage.appendChild(el);
@@ -66,7 +70,7 @@ export function createRouter({ flow, state, mount }) {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    playIntro(el, { first, delay: prev && dir ? 140 : 0, titleEffect: flow.titleEffect });
+    playIntro(el, { first, delay: prev && dir ? 140 : 0, titleEffect: flow.titleEffect, dir: dir || 1, navigated: !!(prev && dir) });
     state.markVisited(step.id);
     step.onEnter?.(el, ctx);
     document.title = step.docTitle || 'Simulazione mutuo';

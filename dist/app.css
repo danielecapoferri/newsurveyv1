@@ -661,3 +661,76 @@ p { margin: 0; }
 @keyframes hE-s { 0% { --hs: 0.45; } 4.82% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 10.838% { animation-timing-function: step-end; --hs: 1; } 36.547% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 42.187% { animation-timing-function: step-end; --hs: 1; } 77.626% { animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); --hs: 0.45; } 83.14% { --hs: 1; } 100% { --hs: 1; } }
 @keyframes hE-x { 0% { --hx: 6.217px; } 4.82% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 12.558% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 3.217px; } 22.014% { animation-timing-function: step-end; --hx: -2.783px; } 36.547% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 43.799% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 13.217px; } 52.662% { animation-timing-function: step-end; --hx: 17.217px; } 77.626% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 84.716% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -0.783px; } 93.381% { --hx: -4.783px; } 100% { --hx: -4.783px; } }
 @keyframes hE-y { 0% { --hy: 44.611px; } 4.82% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 22.014% { animation-timing-function: step-end; --hy: -5.389px; } 36.547% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 52.662% { animation-timing-function: step-end; --hy: -12.389px; } 77.626% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 93.381% { --hy: 0.611px; } 100% { --hy: 0.611px; } }
+
+/* css/v2.css */
+/* ============ VERSIONE 2 (Figma 15469:26211) ============
+   Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */
+
+/* Testata: mascotte nel cerchio + occhiello e titolo (titolo 20/32 come nel Figma) */
+html[data-variant="v2"] .intro-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+html[data-variant="v2"] .intro-row .intro { flex: 1; min-width: 0; }
+html[data-variant="v2"] .title { font-size: 20px; line-height: 32px; }
+html[data-variant="v2"] .mascot {
+  width: 56px; height: 56px; flex: none;
+  border-radius: 50%; overflow: hidden;
+  background: var(--bg-primary-low);
+}
+html[data-variant="v2"] .mascot img { width: 56px; height: 56px; }
+
+/* Finalità: banner senza mascotte (padding 12/20 del Figma) */
+html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }
+
+/* Finalità: "Più di 500 mila utenti supportati" con i cuori che salgono da dietro il cuore */
+.users-proof { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.up-icon { position: relative; width: 24px; height: 24px; flex: none; }
+.up-icon > img { position: absolute; inset: 0; width: 24px; height: 24px; }
+.up-badge { z-index: 2; }
+.up-text { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-main-high); white-space: nowrap; }
+/* Contenitore "Cuori / loop" (60x120): nel Figma sta 18 px a sinistra e 93,9 px sopra il cuore.
+   Le animazioni sono quelle di .sp-heart (stesso ritmo); i cuori v2 hanno partenze spostate di (0,5; 3) px */
+.up-hearts { position: absolute; left: -18px; top: -93.89px; width: 60px; height: 120px; pointer-events: none; z-index: 1; transform: translate(0.5px, 3px); }
+.up-heart.a { left: 22.43px; top: 93.64px; width: 13.391px; height: 11.68px; }
+.up-heart.b { left: 27.91px; top: 42.68px; width: 11.924px; height: 10.4px; }
+.up-heart.c { left: 29.43px; top: 41.13px; width: 16.51px; height: 14.4px; }
+.up-heart.d { left: 25.43px; top: 60.21px; width: 14.4px; height: 12.56px; }
+.up-heart.e { left: 17.5px; top: 53.91px; width: 12.566px; height: 10.96px; }
+
+/* ---------- Passaggio tra step ----------
+   La schermata non scorre tutta come un carosello: il cerchio della mascotte resta dov'è e cambia in dissolvenza,
+   i contenuti di quella che esce scivolano di 20 px verso il lato opposto e spariscono, quelli nuovi arrivano a cascata
+   (js/core/motion.js, playIntroV2). --dir: 1 avanti, -1 indietro. */
+/* schermate trasparenti: quella nuova non copre di colpo quella che esce, le due si incrociano in dissolvenza */
+html[data-variant="v2"] .screen { background: transparent; }
+html[data-variant="v2"] .screen.is-entering { animation: none; }
+html[data-variant="v2"] .screen.is-leaving { animation: v2ScreenOut 180ms var(--ease-in) both; }
+html[data-variant="v2"] .screen.is-leaving [data-intro-text],
+html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 180ms var(--ease-in) both; }
+@keyframes v2ScreenOut {
+  from { opacity: 1; transform: translate(0, var(--sy, 0px)); }
+  to   { opacity: 0; transform: translate(0, var(--sy, 0px)); }
+}
+@keyframes v2ItemOut {
+  to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
+}
+
+/* ---------- Sirena del 100% (vettoriale) ---------- */
+.siren { display: inline-flex; width: 16px; height: 16px; margin-right: -1px; transform-origin: 50% 85%; }
+.siren svg { display: block; overflow: visible; }
+.siren-rays { opacity: 0; }
+/* Entrata quando il chip arriva al 100%: rimbalzo, oscillazione, due lampeggi, poi ferma */
+/* pop sul contenitore, oscillazione sull'svg: due animazioni di transform su elementi diversi, così non si sovrascrivono */
+.siren.is-new { animation: sirenPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.siren.is-new svg { transform-origin: 50% 85%; animation: sirenWobble 620ms ease-in-out 380ms both; }
+.siren.is-new .siren-rays { animation: sirenFlash 760ms ease-out 260ms both; }
+.siren.is-new .siren-body { animation: sirenGlow 760ms ease-out 260ms both; }
+@keyframes sirenPop { from { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes sirenWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
+@keyframes sirenFlash { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: .15; } 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sirenGlow { 0%, 100% { filter: none; } 15%, 55% { filter: brightness(1.25) saturate(1.15); } 35% { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-variant="v2"] .screen.is-leaving,
+  html[data-variant="v2"] .screen.is-leaving [data-intro-text],
+  html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
+  .siren.is-new, .siren.is-new svg, .siren.is-new .siren-rays, .siren.is-new .siren-body { animation: none; }
+}

@@ -9,8 +9,8 @@ import re
 import json
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css']
-PAGES = ['index.html', 'v1.1/index.html', 'v1.2/index.html']  # una pagina per ogni versione con link proprio
+CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v2.css']
+PAGES = ['index.html', 'v1.1/index.html', 'v1.2/index.html', 'v2/index.html']  # una pagina per ogni versione con link proprio
 
 IMPORT_RE = re.compile(r'^import\s+(.+?)\s+from\s+[\'"](.+?)[\'"];?\s*$', re.M)
 EXPORT_DECL_RE = re.compile(r'^export\s+(const|let|function|async function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -71,7 +71,8 @@ def collect():
 
 
 ASSETS_EMBED = ['assets/icons', 'assets/banks', 'assets/img/loader-illustration.png', 'assets/img/mascotte-dark.png',
-                'assets/img/avatar', 'assets/img/cuori', 'assets/img/mascotte-cuori']
+                'assets/img/avatar', 'assets/img/cuori', 'assets/img/mascotte-cuori',
+                'assets/img/cuori-v2', 'assets/img/mascotte-v2']
 ASSETS_SKIP = {'assets/banks/mps.svg'}  # 1,4 MB, non usato nel carosello
 
 

@@ -5,6 +5,9 @@ import { createRouter } from './core/router.js';
 const params = new URLSearchParams(location.search);
 const variant = (params.get('v') || document.documentElement.dataset.variant || 'base').replace(/[^a-z0-9-]/gi, '');
 
+// la variante attiva è anche un attributo di <html>, così gli stili di una variante restano confinati
+document.documentElement.dataset.variant = variant;
+
 async function boot() {
   let flow;
   try {

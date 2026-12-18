@@ -6,7 +6,7 @@ import { intro, button, selectGroup, infoList, AUTO_NEXT_MS } from '../component
 export default (copy = {}) => (ctx) => {
   const name = capitalize(firstName(ctx.get('h1_nome')));
   const c = {
-    eyebrow: name ? `${name}, ci siamo quasi` : 'Ci siamo quasi',
+    eyebrow: (name ? `${name}, ci siamo quasi` : 'Ci siamo quasi') + (copy.eyebrowSuffix || ''),
     title: 'Vuoi aggiungere un secondo intestatario/garante?',
     infoTitle: 'Con 2 intestatari i risultati migliorano!',
     items: [

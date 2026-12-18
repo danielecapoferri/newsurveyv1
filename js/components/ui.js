@@ -106,7 +106,7 @@ export function banner() {
       old.forEach((o) => {
         o.classList.add('is-leaving', 'swap-out');
         o.addEventListener('animationend', () => o.remove(), { once: true });
-        setTimeout(() => o.remove(), 260);
+        setTimeout(() => o.remove(), 200);
       });
       span.classList.add('swap-in');
       text.appendChild(span);

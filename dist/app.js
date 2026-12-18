@@ -319,7 +319,7 @@ __defs["js/components/siren-native.js"] = (__exp) => {
 // Le posizioni di lente e riflettore sono quelle dell'emoji Apple (iPhone, Mac): sugli altri sistemi
 // l'emoji ha un altro disegno, quindi lì faccio solo il rimbalzo d'entrata.
 
-const NATIVE_SPIN = { delay: 380, duration: 1200, size: 12 };
+const NATIVE_SPIN = { delay: 700, duration: 1200, size: 12 }; // delay: il tempo di vedere la sirena ferma prima del giro
 
 // misure relative al riquadro dei pixel visibili dell'emoji Apple (prese dall'emoji ingrandita)
 const GEO = {
@@ -730,7 +730,7 @@ function banner() {
       old.forEach((o) => {
         o.classList.add('is-leaving', 'swap-out');
         o.addEventListener('animationend', () => o.remove(), { once: true });
-        setTimeout(() => o.remove(), 260);
+        setTimeout(() => o.remove(), 200);
       });
       span.classList.add('swap-in');
       text.appendChild(span);

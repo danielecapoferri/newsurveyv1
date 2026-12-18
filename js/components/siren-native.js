@@ -6,7 +6,7 @@
 // Le posizioni di lente e riflettore sono quelle dell'emoji Apple (iPhone, Mac): sugli altri sistemi
 // l'emoji ha un altro disegno, quindi lì faccio solo il rimbalzo d'entrata.
 
-export const NATIVE_SPIN = { delay: 380, duration: 1200, size: 12 };
+export const NATIVE_SPIN = { delay: 700, duration: 1200, size: 12 }; // delay: il tempo di vedere la sirena ferma prima del giro
 
 // misure relative al riquadro dei pixel visibili dell'emoji Apple (prese dall'emoji ingrandita)
 const GEO = {

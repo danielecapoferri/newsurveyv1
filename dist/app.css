@@ -451,14 +451,14 @@ p { margin: 0; }
 
 /* Cambio testo negli hint (toast tassi, agevolazioni): come l'hint dell'app (reference 2026-12-18).
    Il testo vecchio scivola di poco verso destra e sparisce, il nuovo arriva da sinistra e compare:
-   stesso verso, tempi brevi, niente sfocatura, così i due testi non si mescolano. */
-.swap-out { animation: swapOut 160ms cubic-bezier(0.4, 0, 1, 1) both; }
-.swap-in  { animation: swapIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+   stesso verso, in sequenza (prima esce il vecchio, poi entra il nuovo), niente sfocatura. */
+.swap-out { animation: swapOut 120ms cubic-bezier(0.4, 0, 1, 1) both; }
+.swap-in  { animation: swapIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; } /* parte solo quando il vecchio è sparito: mai sovrapposti */
 @keyframes swapOut { to { opacity: 0; transform: translateX(8px); } }
 @keyframes swapIn  { from { opacity: 0; transform: translateX(-10px); } }
-.icon-swap-in { animation: iconIn 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both; }
+.icon-swap-in { animation: iconIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
 @keyframes iconIn { from { opacity: 0; transform: translateX(-6px) scale(.9); } }
-.icon-swap-out { animation: iconOut 160ms cubic-bezier(0.4, 0, 1, 1) both; }
+.icon-swap-out { animation: iconOut 120ms cubic-bezier(0.4, 0, 1, 1) both; }
 @keyframes iconOut { to { opacity: 0; transform: translateX(6px) scale(.9); } }
 
 /* Errore: piccolo shake sul feedback quando compare */

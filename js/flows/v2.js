@@ -19,6 +19,7 @@ import comune from '../steps/comune.js';
 import anagrafici from '../steps/anagrafici.js';
 import aggiungi from '../steps/aggiungi.js';
 import finalV2 from '../steps/final-v2.js';
+import { mascotCLayers } from '../components/mascot-c.js';
 
 const CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
@@ -63,8 +64,11 @@ function decorate(el, step) {
   const introEl = el.querySelector('.intro');
   if (!name || !introEl) return;
   introEl.dataset.introText = '';
-  const circle = h('div', { class: 'mascot', 'data-mascot': '' },
-    h('img', { src: asset(`assets/img/mascotte-v2/${name}.png`), alt: '', width: 56, height: 56, draggable: false }));
+  // schermata finale: mascotte a livelli, animata come la versione C del Figma (senza cuoricini)
+  const circle = step.id === 'final'
+    ? h('div', { class: 'mascot', 'data-mascot': 'c' }, mascotCLayers())
+    : h('div', { class: 'mascot', 'data-mascot': '' },
+      h('img', { src: asset(`assets/img/mascotte-v2/${name}.png`), alt: '', width: 56, height: 56, draggable: false }));
   const row = h('div', { class: 'intro-row' });
   introEl.replaceWith(row);
   row.append(circle, introEl);

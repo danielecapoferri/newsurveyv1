@@ -11,6 +11,11 @@ html[data-variant="v2"] .mascot {
   background: var(--bg-primary-low);
 }
 html[data-variant="v2"] .mascot img { width: 56px; height: 56px; }
+/* finale: mascotte a livelli (js/components/mascot-c.js), inquadratura 96×96 con il cerchio a 20,20 */
+html[data-variant="v2"] .mascot .mc { position: relative; width: 56px; height: 56px; }
+html[data-variant="v2"] .mascot .mc-layer { position: absolute; left: -20px; top: -20px; width: 96px; height: 96px; max-width: none; transform-origin: 0 0; }
+html[data-variant="v2"] .mascot .mc-mask { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html[data-variant="v2"] .mascot .mc-mask > img { left: 0; top: 0; }
 
 /* Finalità: banner senza mascotte (padding 12/20 del Figma) */
 html[data-variant="v2"] .speed.no-mascot { padding: 12px 20px; }

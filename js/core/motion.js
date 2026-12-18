@@ -1,4 +1,5 @@
 // Coreografia d'ingresso degli step.
+import { playMascotC } from '../components/mascot-c.js';
 // Prima visita: occhiello in dissolvenza, titolo che compare parola per parola (reference Rocket),
 // poi gli elementi sotto a cascata. Visite successive: comparsa rapida, nessuna attesa.
 
@@ -96,7 +97,8 @@ function playIntroV2(root, { dir, navigated }) {
     [mascot, ...items].filter(Boolean).forEach((el) => run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 0 }));
     return 200;
   }
-  if (mascot) run(mascot, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: T.mascot, delay: start - 30 });
+  if (mascot?.dataset.mascot === 'c') playMascotC(mascot, start - 30); // finale: entrata + gesto + accento (versione C)
+  else if (mascot) run(mascot, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: T.mascot, delay: start - 30 });
   items.forEach((el, i) => run(el,
     [{ opacity: 0, transform: `translateX(${dir * T.distance}px)`, filter: 'blur(3px)' },
      { opacity: 1, transform: 'translateX(0)', filter: 'blur(0)' }],

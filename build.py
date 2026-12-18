@@ -74,7 +74,7 @@ def collect():
 
 ASSETS_EMBED = ['assets/icons', 'assets/banks', 'assets/img/loader-illustration.png', 'assets/img/mascotte-dark.png',
                 'assets/img/avatar', 'assets/img/cuori', 'assets/img/mascotte-cuori',
-                'assets/img/cuori-v2', 'assets/img/mascotte-v2']
+                'assets/img/cuori-v2', 'assets/img/mascotte-v2', 'assets/img/mascotte-v2/final-c']
 ASSETS_SKIP = {'assets/banks/mps.svg'}  # 1,4 MB, non usato nel carosello
 
 

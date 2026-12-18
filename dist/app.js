@@ -706,7 +706,7 @@ function banner() {
       const img = icon(iconName);
       if (!firstPaint) {
         img.classList.add('icon-swap-in');
-        if (oldImg) { oldImg.classList.add('icon-swap-out'); oldImg.addEventListener('animationend', () => oldImg.remove(), { once: true }); }
+        if (oldImg) { oldImg.classList.remove('icon-swap-in'); oldImg.classList.add('icon-swap-out'); oldImg.addEventListener('animationend', () => oldImg.remove(), { once: true }); }
       } else if (oldImg) oldImg.remove();
       iconBox.appendChild(img);
       iconBox.dataset.icon = iconName;
@@ -728,6 +728,8 @@ function banner() {
       text.replaceChildren(span);
     } else {
       old.forEach((o) => {
+        // tolgo la classe d'entrata: altrimenti nel CSS vince su swap-out e il vecchio testo resta visibile (bug dal 2° cambio in poi)
+        o.classList.remove('swap-in');
         o.classList.add('is-leaving', 'swap-out');
         o.addEventListener('animationend', () => o.remove(), { once: true });
         setTimeout(() => o.remove(), 200);

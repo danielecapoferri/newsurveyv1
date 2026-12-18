@@ -48,22 +48,46 @@ html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ItemOut 
   to { transform: translateX(calc(var(--dir, 1) * -20px)); filter: blur(2px); }
 }
 
-/* ---------- Sirena del 100%: l'emoji 🚨 originale, solo animata ---------- */
-.siren { display: inline-flex; }
-.siren-emoji { display: inline-block; transform-origin: 50% 85%; }
-/* pop sul contenitore, oscillazione e bagliore sull'emoji: transform su elementi diversi, così non si sovrascrivono */
-.siren.is-new { animation: sirenPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.siren.is-new .siren-emoji { animation: sirenWobble 620ms ease-in-out 380ms both, sirenFlash 760ms ease-out 260ms both; }
+/* ---------- Sirena del 100%: l'emoji 🚨 originale, solo animata ----------
+   Versione 2 (2026-12-18): entrata con rimbalzo, poi la luce "gira" una volta dentro la cupola.
+   L'emoji è un'immagine unica: la rotazione è simulata con una fascia di luce che attraversa la cupola
+   (stretta ai bordi, larga al centro, come su una superficie curva) e un bagliore rosso quando la luce è di fronte.
+   Versione precedente (rimbalzo + oscillazione + due bagliori): commit 3069ae8 di prototipo-web (15d47cc di sito-v2). */
+.siren { display: inline-flex; position: relative; line-height: 1; } /* box alto quanto il glifo: la luce si allinea alla cupola */
+.siren-emoji { display: inline-block; }
+.siren.is-new { animation: sirenPop 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.siren.is-new .siren-emoji { animation: sirenGlow 900ms ease-in-out 380ms both; }
+/* la fascia è ritagliata sulla cupola (metà alta dell'emoji) e si fonde con il rosso (screen) */
+.siren-beam {
+  position: absolute; left: 8%; right: 8%; top: 6%; height: 62%;
+  overflow: hidden; pointer-events: none;
+  clip-path: ellipse(46% 58% at 50% 62%);
+  mix-blend-mode: screen;
+}
+.siren-beam::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 70%; margin-left: -35%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,236,200,.95) 50%, rgba(255,255,255,0) 100%);
+  opacity: 0;
+}
+.siren.is-new .siren-beam::before { animation: sirenSweep 900ms cubic-bezier(0.45, 0, 0.55, 1) 380ms both; }
 @keyframes sirenPop { from { transform: scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
-@keyframes sirenWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
-@keyframes sirenFlash {
-  0%, 35%, 100% { filter: none; }
-  15%, 55% { filter: brightness(1.15) drop-shadow(0 0 3px rgba(255, 40, 40, .85)); }
+/* un giro: la luce entra da sinistra stretta, al centro è larga e piena, esce a destra stretta */
+@keyframes sirenSweep {
+  0%   { transform: translateX(-85%) scaleX(.35); opacity: 0; }
+  15%  { opacity: .55; }
+  50%  { transform: translateX(0) scaleX(1); opacity: 1; }
+  85%  { opacity: .55; }
+  100% { transform: translateX(85%) scaleX(.35); opacity: 0; }
+}
+/* bagliore rosso al massimo quando la luce guarda verso di noi (metà del giro) */
+@keyframes sirenGlow {
+  0%, 100% { filter: none; }
+  50% { filter: brightness(1.12) drop-shadow(0 0 3px rgba(255, 40, 40, .85)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-variant="v2"] .screen.is-leaving,
   html[data-variant="v2"] .screen.is-leaving [data-intro-text],
   html[data-variant="v2"] .screen.is-leaving [data-reveal] { animation: v2ScreenOut 1ms both; }
-  .siren.is-new, .siren.is-new .siren-emoji { animation: none; }
+  .siren.is-new, .siren.is-new .siren-emoji, .siren.is-new .siren-beam::before { animation: none; }
 }

@@ -2018,9 +2018,10 @@ __exp.default = (copy = {}) => (ctx) => {
 };
 
 // Sirena: è l'emoji 🚨 vera, identica a quella del Figma e della v1 (nessun disegno nuovo).
-// Con animate=true entra con un piccolo rimbalzo, oscilla e lampeggia due volte (bagliore rosso), poi si ferma.
+// Con animate=true entra con un piccolo rimbalzo, poi la luce fa un giro (fascia luminosa + bagliore quando è di fronte) e si ferma.
 function sirenHTML(animate) {
-  return `<span class="flag siren${animate ? ' is-new' : ''}"><span class="siren-emoji">🚨</span></span>`;
+  // .siren-beam: fascia di luce che attraversa la cupola una volta, per simulare la luce che gira dentro
+  return `<span class="flag siren${animate ? ' is-new' : ''}"><span class="siren-emoji">🚨</span>${animate ? '<span class="siren-beam" aria-hidden="true"></span>' : ''}</span>`;
 }
 
 __exp.RULES = RULES;

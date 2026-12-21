@@ -2020,7 +2020,7 @@ const BENEFICI = {
 __exp.default = (copy = {}) => (ctx) => {
   const c = {
     title: 'Cosa ottieni con la stima',
-    bannerTitle: 'Più di 500k persone supportate',
+    bannerTitle: 'Più di 500 mila persone supportate', // Daniele 2026-12-21: come nel Figma
     bannerText: 'Nella scelta del mutuo giusto',
     ...copy,
   };

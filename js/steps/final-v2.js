@@ -13,10 +13,11 @@ const TRUSTPILOT = () => h('div', { class: 'trust-box' },
     h('p', { class: 'trust-score', html: '<b>4.8</b> | <b>Eccellente</b>' })),
   h('img', { class: 'trust-stars', src: asset('assets/img/trustpilot/rating.svg'), alt: '5 stelle su 5', width: 96, height: 18, draggable: false }));
 
-export default ({ email: withEmail = true, trustpilot = false, ...copy } = {}) => (ctx) => {
+// v3 (Figma 15674:47188): stessa pagina della v2.1 senza mascotte (titolo stile v1) e occhiello con emojiPrefix ('🎉 ').
+export default ({ email: withEmail = true, trustpilot = false, emojiPrefix = '', ...copy } = {}) => (ctx) => {
   const name = capitalize(firstName(ctx.get('h1_nome')));
   const c = {
-    eyebrow: name ? `${name}, ci siamo` : 'Ci siamo',
+    eyebrow: emojiPrefix + (name ? `${name}, ci siamo` : 'Ci siamo'),
     title: 'La tua stima è pronta!',
     phoneLabel: 'Inserisci il tuo numero',
     emailLabel: 'Inserisci la tua email',

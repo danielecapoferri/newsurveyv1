@@ -32,7 +32,7 @@ export default (copy = {}) => (ctx) => {
     pricePh: 'Prezzo o stima',
     mutuoLabel: 'Importo mutuo',
     mutuoPh: 'Inserisci importo',
-    greyIcon: 'emoji-sad', // icona del toast grigio (tassi più elevati / poche soluzioni). v1.2: 'emoji-meh'
+    greyIcon: 'emoji-meh', // icona del toast grigio (tassi più elevati / poche soluzioni): meh del Figma in tutte le versioni (dal 2026-12-21)
     sirenSvg: true, // emoji 🚨 animata (giro + loop) quando il chip arriva al 100%, in tutte le versioni
     ...copy,
   };

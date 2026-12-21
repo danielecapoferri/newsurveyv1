@@ -1,4 +1,4 @@
-import { h, icon } from './dom.js';
+import { h, icon, asset } from './dom.js';
 import { playIntro } from './motion.js';
 
 // Navigazione tra step: ordine e condizioni arrivano dal flow (js/flows/*.js).
@@ -7,7 +7,7 @@ import { playIntro } from './motion.js';
 const KEYBOARD_WAIT_MAX = 320;
 
 export function createRouter({ flow, state, mount }) {
-  const header = buildHeader(() => history.back());
+  const header = buildHeader(() => history.back(), { logo: flow.headerLogo });
   const stage = h('main', { class: 'stage' });
   mount.append(header.el, stage);
 
@@ -140,11 +140,19 @@ export function createRouter({ flow, state, mount }) {
   return { start, go, header };
 }
 
-function buildHeader(onBack) {
+function buildHeader(onBack, { logo = false } = {}) {
   const back = h('button', { class: 'hdr-back', 'aria-label': 'Indietro', on: { click: onBack } }, icon('arrow-left', 20));
   const fill = h('div', { class: 'progress-fill' });
   const bar = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100 }, fill);
-  const el = h('header', { class: 'app-header' }, h('div', { class: 'hdr' }, back, bar));
+  // v0: logo sopra la barra; il separatore compare solo quando la pagina è scrollata
+  const logoEl = logo && h('div', { class: 'hdr-logo' },
+    h('img', { src: asset('assets/img/logo-mutui.svg'), width: 92, height: 40, alt: 'Immobiliare.it Mutui', draggable: false }));
+  const el = h('header', { class: 'app-header' }, logoEl, h('div', { class: 'hdr' }, back, bar));
+  if (logo) {
+    const onScroll = () => el.classList.toggle('is-scrolled', (window.scrollY || 0) > 0);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
   return {
     el,
     update(step, state) {

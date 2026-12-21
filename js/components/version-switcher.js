@@ -12,6 +12,7 @@ const MOVE_TOLERANCE = 10; // px: oltre, è uno scroll e non un long press
 
 const PROD = 'https://danielecapoferri.github.io';
 const VERSIONS = [
+  { id: 'v0', name: 'v0', desc: 'Header con logo', prod: `${PROD}/newsurveyv1/v0/`, local: '/v0/', group: 0 },
   { id: 'base', name: 'v1', desc: 'Testo digitato', prod: `${PROD}/newsurveyv1/`, local: '/' },
   { id: 'v1-1', name: 'v1.1', desc: 'Testo normale', prod: `${PROD}/newsurveyv1/v1.1/`, local: '/v1.1/' },
   { id: 'v1-2', name: 'v1.2', desc: 'Step intermedio', prod: `${PROD}/newsurveyv1/v1.2/`, local: '/v1.2/' },
@@ -35,9 +36,9 @@ export function initVersionSwitcher(current) {
   function open() {
     if (sheet) return;
     const rows = [];
-    let lastGroup = 1;
+    let lastGroup = VERSIONS[0].group ?? 1;
     for (const v of VERSIONS) {
-      if ((v.group || 1) !== lastGroup) { rows.push(h('div', { class: 'vs-sep', role: 'presentation' })); lastGroup = v.group || 1; }
+      if ((v.group ?? 1) !== lastGroup) { rows.push(h('div', { class: 'vs-sep', role: 'presentation' })); lastGroup = v.group ?? 1; }
       const isCur = v.id === current;
       rows.push(h('button', {
         type: 'button', class: `vs-row${isCur ? ' is-current' : ''}`,

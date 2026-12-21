@@ -3,6 +3,7 @@
 **Link pubblico (GitHub Pages):** https://danielecapoferri.github.io/newsurveyv1/ · repo: https://github.com/danielecapoferri/newsurveyv1 (pubblica)
 
 **Versioni online:**
+- v0: https://danielecapoferri.github.io/newsurveyv1/v0/ (`js/flows/v0.js`, pagina `v0/index.html`, stili `css/v0.css`): la v1.1 con l'header col logo "Immobiliare.it Mutui" (`assets/img/logo-mutui.svg`, dal Figma 15739:210539) sopra la barra; la riga con ombra sotto l'header compare solo quando la pagina è scrollata (`headerLogo` in router.js). Per tornare indietro: `git revert` del commit 3f2c529
 - v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola; dal 2026-12-21 anche box città e dati anagrafici come la v1.2, impostati nell'export di default di `js/flows/base.js`)
 - v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, box città e dati anagrafici compresi; il titolo compare intero prima degli altri elementi)
 - v1.2: https://danielecapoferri.github.io/newsurveyv1/v1.2/ (Figma del 2026-12-18: titolo come la v1.1, box città con animazione dei volti, nuovi testi e box agevolazioni nei dati anagrafici, schermata "Cosa ottieni con la stima" per fase)

@@ -44,7 +44,7 @@ export default (copy = {}) => (ctx) => {
 
   const list = h('div', { class: 'benefici' },
     fase.items.map(([ic, title, sub]) =>
-      h('div', { class: 'beneficio', dataset: { reveal: '' } },
+      h('div', { class: 'beneficio' },
         h('div', { class: 'beneficio-icon' }, icon(ic)),
         h('div', {}, h('p', { class: 'beneficio-title' }, title), h('p', { class: 'beneficio-sub' }, sub)))));
 
@@ -55,7 +55,13 @@ export default (copy = {}) => (ctx) => {
   cta.setEnabled(true);
   cta.dataset.reveal = '';
 
-  const card = h('div', { class: 'gain-card' }, h('div', { class: 'stack gap-32' }, intro(fase.eyebrow, c.title), list));
+  // Dentro la card niente animazioni d'ingresso (Daniele 2026-12-21): l'intro perde gli attributi che le attivano
+  // e la card intera compare con la dissolvenza più lieve del prototipo (quella degli occhielli: 4 px, 420 ms), solo alla prima visita
+  const cardIntro = intro(fase.eyebrow, c.title);
+  cardIntro.querySelector('[data-eyebrow]')?.removeAttribute('data-eyebrow');
+  cardIntro.querySelector('[data-title]')?.removeAttribute('data-title');
+  const card = h('div', { class: 'gain-card' }, h('div', { class: 'stack gap-32' }, cardIntro, list));
+  if (ctx.first) { card.classList.add('reveal-fade'); card.style.animationDelay = '60ms'; }
 
   return h('section', { class: 'screen is-benefici' },
     card,

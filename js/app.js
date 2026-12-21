@@ -1,5 +1,6 @@
 import { createState } from './core/state.js';
 import { createRouter } from './core/router.js';
+import { initVersionSwitcher } from './components/version-switcher.js';
 
 // Variante scelta dall'indirizzo (?v=<nome file in js/flows/>) o dalla pagina (<html data-variant>, es. v1.1/index.html). Default: base
 const params = new URLSearchParams(location.search);
@@ -17,14 +18,16 @@ async function boot() {
     flow = (await import('./flows/base.js')).default;
   }
   const state = createState(flow.id);
-  if (params.get('reset') === '1') {
-    state.reset();
+  if (params.get('reset') === '1' || params.has('t')) {
+    if (params.get('reset') === '1') state.reset();
     params.delete('reset');
+    params.delete('t'); // `t` arriva dal selettore versioni: serve solo a non usare la pagina in cache
     const q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''));
   }
   const router = createRouter({ flow, state, mount: document.getElementById('app') });
   router.start();
+  initVersionSwitcher(variant); // long press ovunque → bottom sheet per cambiare versione
   window.__survey = { flow, state, router }; // comodo per il debug da console
 }
 

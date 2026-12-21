@@ -61,7 +61,7 @@ export const steps = [
 ];
 
 // V1 (link principale, 2026-12-21): come gli step qui sopra, più box città e dati anagrafici della v1.2
-// (Figma 15508:44444). `steps` resta com'era perché la v1.1 e le varianti lo copiano: le novità sono solo nella v1.
+// (Figma 15508:44444). Dal 2026-12-21 anche nella v1.1 (importa `v1Steps`). `steps` resta com'era perché v1.2, v2 e le varianti lo copiano.
 const V1_CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
   html: 'Più di <b>50 mila</b> persone supportate qui!',
@@ -72,6 +72,6 @@ const V1_OVERRIDES = {
   anagrafici1: { render: anagrafici({ holder: 1, eyebrow: 'Verifica agevolazioni', title: 'Per chi calcoliamo la rata?', ...V1_AGEV }) },
   anagrafici2: { render: anagrafici({ holder: 2, eyebrow: 'Verifica agevolazioni', ...V1_AGEV }) },
 };
-const v1Steps = steps.map((s) => ({ ...s, ...(V1_OVERRIDES[s.id] || {}) }));
+export const v1Steps = steps.map((s) => ({ ...s, ...(V1_OVERRIDES[s.id] || {}) }));
 
 export default { id: 'base', name: 'V1', steps: v1Steps };

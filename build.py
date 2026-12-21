@@ -9,7 +9,7 @@ import re
 import json
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v2.css']
+CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/motion.css', 'css/steps.css', 'css/v2.css', 'css/version-switcher.css']
 PAGES = ['index.html', 'v1.1/index.html', 'v1.2/index.html']  # una pagina per ogni versione con link proprio (repo newsurveyv1)
 # Siti pubblicati da repo separate: cartella -> riceve una copia di dist/ e il suo index.html viene aggiornato
 SITES = ['../sito-v2']  # v2: repo newsurveyv2

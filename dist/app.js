@@ -16,6 +16,7 @@ __exp.COMUNI = COMUNI;
 __defs["js/app.js"] = (__exp) => {
 const { createState } = __req("js/core/state.js");
 const { createRouter } = __req("js/core/router.js");
+const { initVersionSwitcher } = __req("js/components/version-switcher.js");
 // Variante scelta dall'indirizzo (?v=<nome file in js/flows/>) o dalla pagina (<html data-variant>, es. v1.1/index.html). Default: base
 const params = new URLSearchParams(location.search);
 const variant = (params.get('v') || document.documentElement.dataset.variant || 'base').replace(/[^a-z0-9-]/gi, '');
@@ -32,14 +33,16 @@ async function boot() {
     flow = (await Promise.resolve().then(() => __req('js/flows/base.js'))).default;
   }
   const state = createState(flow.id);
-  if (params.get('reset') === '1') {
-    state.reset();
+  if (params.get('reset') === '1' || params.has('t')) {
+    if (params.get('reset') === '1') state.reset();
     params.delete('reset');
+    params.delete('t'); // `t` arriva dal selettore versioni: serve solo a non usare la pagina in cache
     const q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''));
   }
   const router = createRouter({ flow, state, mount: document.getElementById('app') });
   router.start();
+  initVersionSwitcher(variant); // long press ovunque → bottom sheet per cambiare versione
   window.__survey = { flow, state, router }; // comodo per il debug da console
 }
 
@@ -925,6 +928,135 @@ __exp.infoList = infoList;
 __exp.checkbox = checkbox;
 __exp.openSheet = openSheet;
 };
+__defs["js/components/version-switcher.js"] = (__exp) => {
+// SELETTORE VERSIONI (strumento interno, non fa parte del survey)
+// Long press di ~0,6 s in qualsiasi punto di qualsiasi schermata → bottom sheet scura con le versioni.
+// Tap su una versione = apre il suo link e riparte da zero (?reset=1). Il parametro `t` cambia a ogni tap,
+// così il telefono scarica sempre la pagina appena pubblicata invece di una copia vecchia.
+// Fuori da github.io (localhost, ngrok) apre le pagine locali.
+// Nei campi di testo il long press resta quello del telefono (cursore, incolla): lì il selettore non si apre.
+
+const { h } = __req("js/core/dom.js");
+const LONG_PRESS_MS = 600;
+const MOVE_TOLERANCE = 10; // px: oltre, è uno scroll e non un long press
+
+const PROD = 'https://danielecapoferri.github.io';
+const VERSIONS = [
+  { id: 'base', name: 'v1', desc: 'Testo digitato', prod: `${PROD}/newsurveyv1/`, local: '/' },
+  { id: 'v1-1', name: 'v1.1', desc: 'Testo normale', prod: `${PROD}/newsurveyv1/v1.1/`, local: '/v1.1/' },
+  { id: 'v1-2', name: 'v1.2', desc: 'Step intermedio', prod: `${PROD}/newsurveyv1/v1.2/`, local: '/v1.2/' },
+  { id: 'v2', name: 'v2', desc: 'Immo', prod: `${PROD}/newsurveyv2/`, local: '/?v=v2', group: 2 },
+];
+
+function urlFor(v) {
+  const base = location.hostname.endsWith('github.io') ? v.prod : location.origin + v.local;
+  const u = new URL(base);
+  u.searchParams.set('reset', '1');
+  u.searchParams.set('t', Date.now().toString(36));
+  return u.toString();
+}
+
+function initVersionSwitcher(current) {
+  let sheet = null;
+
+  // ---------- bottom sheet ----------
+  function open() {
+    if (sheet) return;
+    const rows = [];
+    let lastGroup = 1;
+    for (const v of VERSIONS) {
+      if ((v.group || 1) !== lastGroup) { rows.push(h('div', { class: 'vs-sep', role: 'presentation' })); lastGroup = v.group || 1; }
+      const isCur = v.id === current;
+      rows.push(h('button', {
+        type: 'button', class: `vs-row${isCur ? ' is-current' : ''}`,
+        on: { click: (e) => { e.currentTarget.classList.add('is-going'); location.href = urlFor(v); } },
+      },
+      h('span', { class: 'vs-name', text: v.name }),
+      h('span', { class: 'vs-desc', text: v.desc }),
+      isCur ? h('span', { class: 'vs-tag', text: 'In uso' }) : h('span', { class: 'vs-arrow', html: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' })));
+    }
+
+    const panel = h('div', { class: 'vs-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Scegli la versione' },
+      h('div', { class: 'vs-handle' }),
+      h('p', { class: 'vs-eyebrow', text: 'Prototipo survey' }),
+      h('h2', { class: 'vs-title', text: 'Scegli la versione' }),
+      h('div', { class: 'vs-list' }, rows),
+      h('p', { class: 'vs-note', text: 'Il survey riparte dall’inizio, con l’ultima versione pubblicata.' }));
+    const scrim = h('div', { class: 'vs-scrim', on: { click: close } });
+    sheet = h('div', { class: 'vs-root' }, scrim, panel);
+    document.body.appendChild(sheet);
+    void sheet.offsetHeight; // fissa la posizione di partenza, poi parte la transizione d'entrata
+    sheet.classList.add('is-open');
+    dragToClose(panel);
+    document.addEventListener('keydown', onKey);
+  }
+
+  function close() {
+    if (!sheet) return;
+    const el = sheet;
+    sheet = null;
+    el.classList.remove('is-open');
+    el.querySelector('.vs-sheet').style.transform = '';
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => el.remove(), 320);
+  }
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+  // trascinando la sheet verso il basso si chiude
+  function dragToClose(panel) {
+    let y0 = null, dy = 0;
+    panel.addEventListener('pointerdown', (e) => { if (e.target.closest('.vs-row')) return; y0 = e.clientY; dy = 0; panel.style.transition = 'none'; panel.setPointerCapture(e.pointerId); });
+    panel.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+    const end = () => { if (y0 == null) return; y0 = null; panel.style.transition = ''; if (dy > 80) close(); else panel.style.transform = ''; };
+    panel.addEventListener('pointerup', end);
+    panel.addEventListener('pointercancel', end);
+  }
+
+  // ---------- long press ----------
+  let timer = null, start = null, ring = null, fired = false, suppressUntil = 0;
+
+  const isField = (t) => t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
+
+  function cancel() {
+    clearTimeout(timer); timer = null; start = null;
+    if (ring) { const r = ring; ring = null; r.classList.add('is-out'); setTimeout(() => r.remove(), 200); }
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    fired = false;
+    if (sheet || !e.isPrimary || e.button > 0 || isField(e.target)) return;
+    start = { x: e.clientX, y: e.clientY };
+    // anello che si riempie: fa capire che sta per aprirsi qualcosa (compare dopo un attimo, non a ogni tap)
+    ring = h('div', { class: 'vs-ring', style: { left: `${e.clientX}px`, top: `${e.clientY}px`, animationDuration: `${LONG_PRESS_MS - 120}ms` } });
+    const r = ring;
+    setTimeout(() => { if (ring === r) document.body.appendChild(r); }, 120);
+    timer = setTimeout(() => {
+      fired = true;
+      suppressUntil = Date.now() + 1000;
+      cancel();
+      if (navigator.vibrate) navigator.vibrate(10);
+      open();
+    }, LONG_PRESS_MS);
+  }, true);
+
+  document.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_TOLERANCE) cancel();
+  }, true);
+  document.addEventListener('pointerup', cancel, true);
+  document.addEventListener('pointercancel', cancel, true);
+  window.addEventListener('blur', cancel);
+
+  // il dito che si stacca dopo il long press non deve selezionare l'opzione sotto, né una riga della sheet appena aperta
+  document.addEventListener('click', (e) => {
+    if (fired || Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); fired = false; suppressUntil = 0; }
+  }, true);
+  // Android apre il menu contestuale sul long press
+  document.addEventListener('contextmenu', (e) => { if (!isField(e.target)) e.preventDefault(); }, true);
+}
+
+__exp.initVersionSwitcher = initVersionSwitcher;
+};
 __defs["js/core/dom.js"] = (__exp) => {
 // Mini helper per creare elementi senza framework.
 // h('div', { class: 'x', on: { click: fn } }, 'testo', childEl, [altri])
@@ -1418,7 +1550,7 @@ const steps = [
 ];
 
 // V1 (link principale, 2026-12-21): come gli step qui sopra, più box città e dati anagrafici della v1.2
-// (Figma 15508:44444). `steps` resta com'era perché la v1.1 e le varianti lo copiano: le novità sono solo nella v1.
+// (Figma 15508:44444). Dal 2026-12-21 anche nella v1.1 (importa `v1Steps`). `steps` resta com'era perché v1.2, v2 e le varianti lo copiano.
 const V1_CITY_PROOF = {
   cities: ['Torino', 'Milano', 'Roma', 'Firenze', 'Bologna', 'Venezia', 'Napoli'],
   html: 'Più di <b>50 mila</b> persone supportate qui!',
@@ -1435,6 +1567,7 @@ __exp.default = { id: 'base', name: 'V1', steps: v1Steps };
 
 __exp.FASI = FASI;
 __exp.steps = steps;
+__exp.v1Steps = v1Steps;
 };
 __defs["js/flows/esempio-b.js"] = (__exp) => {
 // ESEMPIO di variante A/B: si apre con ?v=esempio-b
@@ -1466,11 +1599,11 @@ __exp.default = { id: 'esempio-b', name: 'Esempio B', steps };
 
 };
 __defs["js/flows/v1-1.js"] = (__exp) => {
-// VERSIONE 1.1: identica alla v1 (flusso base), cambia solo l'ingresso del titolo.
+// VERSIONE 1.1: identica alla v1 (box città e dati anagrafici compresi), cambia solo l'ingresso del titolo.
 // Niente parola per parola: il titolo compare intero, prima degli altri elementi e con il loro stesso effetto.
 // Link: .../v1.1/ (pagina v1.1/index.html) oppure ?v=v1-1
 
-const { steps } = __req("js/flows/base.js");
+const { v1Steps: steps } = __req("js/flows/base.js");
 __exp.default = { id: 'v1-1', name: 'V1.1 (titolo intero)', titleEffect: 'block', steps };
 
 };

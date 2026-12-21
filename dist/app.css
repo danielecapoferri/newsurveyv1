@@ -856,24 +856,19 @@ html.fm-lock, html.fm-lock body { overflow: hidden; }
 /* css/v0.css */
 /* ============ VERSIONE 0: header con logo (Figma 15739:210539) ============
    Logo "Immobiliare.it Mutui" 40 px sopra la riga della barra (20 px), 20 px tra barra e titolo.
-   Separatore (riga + ombra lieve) solo quando la pagina è scrollata: classe .is-scrolled da router.js. */
-html[data-variant="v0"] { --header-h: 72px; /* 4 + 40 logo + 20 barra + 8 sotto */ }
+   Header NON fisso (decisione Daniele 2026-12-21): fa parte della pagina e scorre via con il resto,
+   anche quando si apre la tastiera. Nessun separatore sotto l'header. */
+html[data-variant="v0"] { --header-h: 64px; /* 4 + 40 logo + 20 barra */ }
 html[data-variant="v0"] .app-header {
-  padding: 4px var(--gutter) 8px;
-  box-shadow: 0 1px 0 rgba(201, 209, 217, 0), 0 2px 8px rgba(0, 0, 0, 0);
-  transition: opacity .3s ease, box-shadow .25s ease;
+  position: relative;
+  padding: 4px var(--gutter) 0;
 }
-html[data-variant="v0"] .app-header.is-scrolled {
-  box-shadow: 0 1px 0 var(--border-low), 0 2px 8px rgba(0, 0, 0, .06);
-}
+html[data-variant="v0"] #app:has(.app-header:not(.is-hidden)) { padding-top: 0; }
 html[data-variant="v0"] .hdr-logo { display: block; height: 40px; }
 /* nel Figma il componente è spostato di 6,4 px a sinistra dentro il riquadro del logo */
 html[data-variant="v0"] .hdr-logo img { width: 92px; height: 40px; margin-left: -6.4px; }
-/* 8 sotto l'header + 12 = 20 tra barra e titolo (prima 24) */
-html[data-variant="v0"] .screen { padding-top: 12px; }
-/* Con la tastiera aperta l'header resta in cima (router.js): il campo attivo non deve finirci sotto */
-html[data-variant="v0"] input,
-html[data-variant="v0"] textarea { scroll-margin-top: calc(var(--header-h) + 16px); }
+/* 20 tra barra e titolo (prima 24) */
+html[data-variant="v0"] .screen { padding-top: 20px; }
 
 /* css/version-switcher.css */
 /* SELETTORE VERSIONI: strumento interno, volutamente fuori dal design system del survey.

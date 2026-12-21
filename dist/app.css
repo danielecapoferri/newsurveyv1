@@ -664,6 +664,23 @@ p { margin: 0; }
 @keyframes hE-x { 0% { --hx: 6.217px; } 4.82% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 12.558% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 3.217px; } 22.014% { animation-timing-function: step-end; --hx: -2.783px; } 36.547% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 43.799% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 13.217px; } 52.662% { animation-timing-function: step-end; --hx: 17.217px; } 77.626% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: 6.217px; } 84.716% { animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); --hx: -0.783px; } 93.381% { --hx: -4.783px; } 100% { --hx: -4.783px; } }
 @keyframes hE-y { 0% { --hy: 44.611px; } 4.82% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 22.014% { animation-timing-function: step-end; --hy: -5.389px; } 36.547% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 52.662% { animation-timing-function: step-end; --hy: -12.389px; } 77.626% { animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 0.95); --hy: 44.611px; } 93.381% { --hy: 0.611px; } 100% { --hy: 0.611px; } }
 
+/* ============ v2.1 ============ */
+/* Step email: box "Cosa ottieni con la stima" (Figma 15674:32262) */
+.gain-box { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 20px; background: var(--bg-alt-low); }
+.gain-title { font-size: 14px; line-height: 24px; font-weight: 500; color: var(--content-primary); }
+.gain-list { display: flex; flex-direction: column; gap: 8px; }
+.gain-row { display: flex; align-items: center; gap: 12px; }
+.gain-row img { flex: none; width: 20px; height: 20px; }
+.gain-row p { flex: 1; min-width: 0; font-size: 13px; line-height: 20px; color: var(--content-main-medium); }
+
+/* Finale: box Trustpilot (Figma 15674:46057) */
+.trust-box { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 12px 16px; box-sizing: border-box; border-radius: 20px; background: var(--bg-alt-low); }
+.trust-left { display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
+.trust-logo { display: block; width: 81px; height: 20px; flex: none; }
+.trust-score { padding-top: 4px; font-size: 13px; line-height: 20px; color: var(--content-main-medium); white-space: nowrap; }
+.trust-score b { font-weight: 500; color: var(--content-main-high); }
+.trust-stars { display: block; width: 96px; height: 18px; flex: none; }
+
 /* css/v2.css */
 /* ============ VERSIONE 2 (Figma 15469:26211) ============
    Tutto confinato sotto html[data-variant="v2"]: le altre versioni non cambiano. */

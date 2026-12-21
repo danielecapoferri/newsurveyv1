@@ -32,6 +32,7 @@ const MASCOT = {
   finalita: 'finalita', progetto: 'progetto', comune: 'comune', fase: 'fase', tempo: 'tempo',
   anagrafici1: 'anagrafici1', nucleo: 'nucleo', reddituali1: 'reddituali', aggiungi: 'aggiungi',
   anagrafici2: 'anagrafici2', reddituali2: 'reddituali', final: 'final',
+  email: 'email', // solo v2.1 (Figma 15674:32225)
 };
 
 // Barra (%). Chi salta il tempo di acquisto divide lo stesso tratto in due passi uguali.
@@ -52,14 +53,14 @@ const OVERRIDES = {
   final: { header: undefined, onEnter: undefined, render: finalV2() },
 };
 
-const steps = base.map((s) => {
+export const steps = base.map((s) => {
   const step = { ...s, ...(OVERRIDES[s.id] || {}) };
   if (PROGRESS[s.id] != null) step.progress = PROGRESS[s.id];
   return step;
 });
 
 // Testata v2: il blocco occhiello + titolo diventa una riga con il cerchio della mascotte a sinistra
-function decorate(el, step) {
+export function decorate(el, step) {
   const name = MASCOT[step.id];
   const introEl = el.querySelector('.intro');
   if (!name || !introEl) return;

@@ -17,6 +17,7 @@ async function boot() {
     console.warn(`Variante "${variant}" non trovata, uso il flusso base`, e);
     flow = (await import('./flows/base.js')).default;
   }
+  if (flow.styleAs) document.documentElement.dataset.variant = flow.styleAs; // es. v2.1 usa gli stili della v2
   const state = createState(flow.id);
   if (params.get('reset') === '1' || params.has('t')) {
     if (params.get('reset') === '1') state.reset();

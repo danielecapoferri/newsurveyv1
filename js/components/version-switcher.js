@@ -16,6 +16,7 @@ const VERSIONS = [
   { id: 'v1-1', name: 'v1.1', desc: 'Testo normale', prod: `${PROD}/newsurveyv1/v1.1/`, local: '/v1.1/' },
   { id: 'v1-2', name: 'v1.2', desc: 'Step intermedio', prod: `${PROD}/newsurveyv1/v1.2/`, local: '/v1.2/' },
   { id: 'v2', name: 'v2', desc: 'Immo', prod: `${PROD}/newsurveyv2/`, local: '/?v=v2', group: 2 },
+  { id: 'v2-1', name: 'v2.1', desc: 'Email a parte', prod: `${PROD}/newsurveyv2/v2.1/`, local: '/?v=v2-1', group: 2 },
 ];
 
 function urlFor(v) {

@@ -74,7 +74,7 @@ def collect():
 
 ASSETS_EMBED = ['assets/icons', 'assets/banks', 'assets/img/loader-illustration.png', 'assets/img/mascotte-dark.png',
                 'assets/img/avatar', 'assets/img/cuori', 'assets/img/mascotte-cuori',
-                'assets/img/cuori-v2', 'assets/img/mascotte-v2', 'assets/img/mascotte-v2/final-c']
+                'assets/img/cuori-v2', 'assets/img/mascotte-v2', 'assets/img/mascotte-v2/final-c', 'assets/img/trustpilot']
 ASSETS_SKIP = {'assets/banks/mps.svg'}  # 1,4 MB, non usato nel carosello
 
 
@@ -136,10 +136,14 @@ def main():
         os.makedirs(os.path.join(sd, 'dist'), exist_ok=True)
         for f in ('app.js', 'app.css'):
             shutil.copyfile(os.path.join(ROOT, 'dist', f), os.path.join(sd, 'dist', f))
-        ip = os.path.join(sd, 'index.html')
-        html = open(ip, encoding='utf-8').read()
-        html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
-        open(ip, 'w', encoding='utf-8').write(html)
+        # tutte le pagine del sito (index.html e sottocartelle come v2.1/index.html)
+        for root, _, fs in os.walk(sd):
+            if '.git' in root or 'index.html' not in fs:
+                continue
+            ip = os.path.join(root, 'index.html')
+            html = open(ip, encoding='utf-8').read()
+            html = _re.sub(r'dist/app\.(css|js)(\?v=[0-9a-f]+)?', lambda m: f'dist/app.{m.group(1)}?v={ver}', html)
+            open(ip, 'w', encoding='utf-8').write(html)
     print('ok: dist/app.js, dist/app.css, versione', ver, '· siti:', ', '.join(SITES))
 
 

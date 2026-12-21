@@ -12,6 +12,7 @@ import { EMAIL_RE } from './email.js';
 // Sostituisce gli step anagrafici, nucleo, reddituali, "aggiungi" e 2° intestatario delle altre versioni.
 // Regole uguali alle altre versioni (nome/cognome da 2 caratteri, età 18-75, reddito da 500 €,
 // anni di P. IVA al posto delle mensilità, rata se ci sono altri finanziamenti, "quanti con reddito" da 2 persone).
+// Testi del modale aggiornati dal Figma il 2026-12-21 ("Nome e cognome", email con "Dove vuoi ricevere la stima?").
 // Agevolazioni: il box compare solo sotto i 36 anni (Figma: nessun box nello stato vuoto).
 // Salvataggio: "Conferma" scrive le risposte (stesse chiavi h1_/h2_ delle altre versioni) e segna l'intestatario
 // come completo; la X chiude senza confermare, ma tiene la bozza per quando si riapre.
@@ -30,14 +31,14 @@ const COPY = {
   eyebrow: 'Ottieni una stima realistica',
   title: 'Per chi calcoliamo la rata?',
   h1Label: '1° intestatario',
-  h2LabelLocked: '2° intestatario/garante (consigliato)',
+  h2LabelLocked: '2° intestatario/garante (facoltativo)', // Daniele 2026-12-21: sempre "facoltativo"
   h2Label: '2° intestatario/garante (facoltativo)',
   add: 'Aggiungi...',
   whyTitle: 'Perché queste informazioni',
   whyText: 'Basandoci su dati reali calcoliamo la sostenibilità della rata e verifichiamo bonus e agevolazioni',
   twoTitle: 'Con 2 intestatari i risultati migliorano!',
   twoItems: [['bank', 'Le banche sommano i due redditi'], ['shield-euro', 'Più possibilità di ottenere il mutuo'], ['users', 'In due la rata pesa meno']],
-  modalSub: 'Inserisci dati reali per una simulazione realistica.',
+  modalSub: 'Inserisci dati reali per verificare agevolazioni.',
 };
 
 const fullName = (ctx, n) => [ctx.get(`h${n}_nome`), ctx.get(`h${n}_cognome`)].filter(Boolean).join(' ');
@@ -105,7 +106,8 @@ function openHolder(ctx, n, onDone) {
   };
 
   // Nome, cognome (ed email solo per il 1°)
-  const lNames = label(isFirst ? 'Nome, Cognome ed email' : 'Nome e Cognome', isFirst);
+  const lNames = label('Nome e cognome', true);
+  const lEmail = isFirst ? label('Dove vuoi ricevere la stima?', true) : null;
   const nome = textField({ placeholder: 'Nome', autocomplete: isFirst ? 'given-name' : 'off', autocapitalize: 'words', value: d.nome });
   const cognome = textField({ placeholder: 'Cognome', autocomplete: isFirst ? 'family-name' : 'off', autocapitalize: 'words', value: d.cognome });
   const email = isFirst ? textField({ placeholder: 'Email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', value: d.email }) : null;
@@ -195,7 +197,7 @@ function openHolder(ctx, n, onDone) {
     nome.setError(shown.nome ? nE : ''); cognome.setError(shown.cognome ? sE : '');
     const emailOk = !email || EMAIL_RE.test(d.email || '');
     if (email) email.el.classList.toggle('is-valid', emailOk);
-    const namesOk = !!d.nome && !nE && !!d.cognome && !sE && emailOk;
+    const namesOk = !!d.nome && !nE && !!d.cognome && !sE;
 
     const ds = dateState(d.nascita || '');
     data.setError(ds.msg && (shown.nascita || ds.immediate) ? ds.msg : '');
@@ -210,6 +212,7 @@ function openHolder(ctx, n, onDone) {
 
     const done = {
       names: namesOk,
+      email: emailOk,
       data: ds.ok,
       lavoro: !!d.lavoro,
       anni: !isPiva || d.anniPiva != null,
@@ -219,17 +222,10 @@ function openHolder(ctx, n, onDone) {
       nucleo: !isFirst || !!d._nucleo,
       quanti: !isFirst || +d._nucleo === 1 || (+d._nucleo >= 2 && !!d._reddito),
     };
-    const labels = [[lNames, done.names], [lData, done.data], [lLavoro, done.lavoro], [lAnni, done.anni], [lReddito, done.reddito], [lMens, done.mens], [lFin, done.fin]];
+    const labels = [[lNames, done.names], ...(lEmail ? [[lEmail, done.email]] : []), [lData, done.data], [lLavoro, done.lavoro], [lAnni, done.anni], [lReddito, done.reddito], [lMens, done.mens], [lFin, done.fin]];
     if (isFirst) labels.push([lNucleo, done.nucleo], [lQuanti, done.quanti]);
-    let next = true;
-    labels.forEach(([l, ok]) => {
-      l.classList.toggle('is-done', !!ok);
-      // la freccetta "spinge" solo sulla prima sezione ancora da completare (anni/mensilità/quanti solo se visibili)
-      const visible = !((l === lAnni && !isPiva) || (l === lMens && isPiva) || (l === lQuanti && !(+d._nucleo >= 2)));
-      const isNext = !ok && next && visible;
-      l.classList.toggle('is-next', isNext);
-      if (isNext) next = false;
-    });
+    // freccette: tutte animate finché la sezione non è completa, poi spariscono (Daniele 2026-12-21)
+    labels.forEach(([l, ok]) => l.classList.toggle('is-done', !!ok));
     modal?.setCtaEnabled(Object.values(done).every(Boolean));
   }
 
@@ -242,7 +238,7 @@ function openHolder(ctx, n, onDone) {
 
   const content = h('div', { class: 'hf' },
     h('div', { class: 'hf-names' },
-      h('div', { class: 'hf-group' }, lNames, nome.el), cognome.el, email && email.el),
+      h('div', { class: 'hf-group' }, lNames, nome.el), cognome.el, email && h('div', { class: 'hf-group' }, lEmail, email.el)),
     h('div', { class: 'hf-group' }, lData, h('div', { class: 'stack gap-16' }, data.el, agevWrap)),
     h('div', { class: 'hf-divider' }),
     h('div', {}, h('p', { class: 'hf-chapter-title' }, '💼 Dati reddituali minimi'), h('p', { class: 'hf-chapter-sub' }, 'Ci aiutano a capire se potresti sostenere la rata.')),

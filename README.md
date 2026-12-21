@@ -4,9 +4,11 @@
 
 **Versioni online:**
 - v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola; dal 2026-12-21 anche box città e dati anagrafici come la v1.2, impostati nell'export di default di `js/flows/base.js`)
-- v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, il titolo compare intero prima degli altri elementi)
+- v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, box città e dati anagrafici compresi; il titolo compare intero prima degli altri elementi)
 - v1.2: https://danielecapoferri.github.io/newsurveyv1/v1.2/ (Figma del 2026-12-18: titolo come la v1.1, box città con animazione dei volti, nuovi testi e box agevolazioni nei dati anagrafici, schermata "Cosa ottieni con la stima" per fase)
 - v2: https://danielecapoferri.github.io/newsurveyv2/ (repo separata newsurveyv2, pubblicata dalla cartella `../sito-v2/` che `build.py` aggiorna; Figma 15469:26211: mascotte Immo in un cerchio accanto al titolo in ogni step, ferma per ora; nuovo passaggio tra step con il cerchio fermo e i contenuti a cascata; sirena vettoriale animata nel chip del 100%; finale senza loader)
+
+**Selettore versioni:** in tutte le versioni, un long press di 0,6 s in qualsiasi punto di qualsiasi schermata apre una bottom sheet scura (stile Claude, fuori dal design system) con v1, v1.1, v1.2 e v2. Il tap apre il link della versione dal primo step (`?reset=1` + `t` per evitare la cache). Nei campi di testo il long press resta quello del telefono. Codice in `js/components/version-switcher.js` e `css/version-switcher.css` (lista versioni in `VERSIONS`).
 
 Le versioni usano lo stesso codice. La v1.1 cambia solo l'ingresso del titolo (`js/flows/v1-1.js`, `titleEffect: 'block'`). La v2 (`js/flows/v2.js`, stili in `css/v2.css` confinati sotto `html[data-variant="v2"]`) aggiunge la testata con mascotte tramite `decorate`, `titleEffect: 'v2'` (ingresso in `js/core/motion.js`), `js/steps/final-v2.js` e le opzioni `bottom: 'proof'` / `speedMascot` in finalita.js e `sirenSvg` in progetto.js. La v1.2 (`js/flows/v1-2.js`) attiva in più opzioni che la v1 e la v1.1 non usano: `cityProof` in comune.js, `agevSearching`/`agevUnder` in anagrafici.js, lo step nuovo `js/steps/benefici.js` e la barra ricalcolata.
 

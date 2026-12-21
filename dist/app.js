@@ -1491,9 +1491,22 @@ function buildHeader(onBack, { logo = false } = {}) {
     h('img', { src: asset('assets/img/logo-mutui.svg'), width: 92, height: 40, alt: 'Immobiliare.it Mutui', draggable: false }));
   const el = h('header', { class: 'app-header' }, logoEl, h('div', { class: 'hdr' }, back, bar));
   if (logo) {
-    const onScroll = () => el.classList.toggle('is-scrolled', (window.scrollY || 0) > 0);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    // Con la tastiera aperta iOS Safari fa scorrere solo l'area visibile (visualViewport) e non la pagina:
+    // un header "fixed" resta attaccato alla pagina e finisce fuori schermo. Lo sposto in giù di quanto
+    // l'area visibile è scesa, così resta sempre in cima a ciò che l'utente vede (sticky anche con la tastiera).
+    const vv = window.visualViewport;
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const off = vv ? Math.max(0, vv.offsetTop) : 0;
+      el.style.transform = off ? `translate3d(0, ${off}px, 0)` : '';
+      el.classList.toggle('is-scrolled', (window.scrollY || 0) > 0 || off > 0);
+    };
+    const onChange = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    window.addEventListener('scroll', onChange, { passive: true });
+    vv?.addEventListener('scroll', onChange);
+    vv?.addEventListener('resize', onChange);
+    sync();
   }
   return {
     el,

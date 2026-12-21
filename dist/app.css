@@ -871,6 +871,9 @@ html[data-variant="v0"] .hdr-logo { display: block; height: 40px; }
 html[data-variant="v0"] .hdr-logo img { width: 92px; height: 40px; margin-left: -6.4px; }
 /* 8 sotto l'header + 12 = 20 tra barra e titolo (prima 24) */
 html[data-variant="v0"] .screen { padding-top: 12px; }
+/* Con la tastiera aperta l'header resta in cima (router.js): il campo attivo non deve finirci sotto */
+html[data-variant="v0"] input,
+html[data-variant="v0"] textarea { scroll-margin-top: calc(var(--header-h) + 16px); }
 
 /* css/version-switcher.css */
 /* SELETTORE VERSIONI: strumento interno, volutamente fuori dal design system del survey.

@@ -2697,8 +2697,9 @@ function openHolder(ctx, n, onDone) {
   };
 
   // Nome, cognome (ed email solo per il 1°)
-  const lNames = label('Nome e cognome', true);
-  const lEmail = isFirst ? label('Dove vuoi ricevere la stima?', true) : null;
+  // stessa misura delle altre etichette (16/26), su richiesta di Daniele: nel Figma sono a 14
+  const lNames = label('Nome e cognome');
+  const lEmail = isFirst ? label('Dove vuoi ricevere la stima?') : null;
   const nome = textField({ placeholder: 'Nome', autocomplete: isFirst ? 'given-name' : 'off', autocapitalize: 'words', value: d.nome });
   const cognome = textField({ placeholder: 'Cognome', autocomplete: isFirst ? 'family-name' : 'off', autocapitalize: 'words', value: d.cognome });
   const email = isFirst ? textField({ placeholder: 'Email', iconLeft: 'mail', type: 'email', inputmode: 'email', autocomplete: 'email', value: d.email }) : null;

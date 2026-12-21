@@ -1061,6 +1061,10 @@ function initVersionSwitcher(current) {
   }
 
   // ---------- long press ----------
+  // fired: il long press è scattato e il dito non si è ancora staccato.
+  // suppressUntil: finestra brevissima dopo quel rilascio in cui si scarta il click "fantasma" del gesto.
+  // Ogni nuovo tocco azzera tutto, così il primo tap su una riga della sheet funziona sempre
+  // (prima si bloccava 1 s dal long press: su iPhone il rilascio non genera click e il blocco si mangiava il tap).
   let timer = null, start = null, ring = null, fired = false, suppressUntil = 0;
 
   const isField = (t) => t.closest && t.closest('input, textarea, select, [contenteditable="true"]');
@@ -1072,6 +1076,7 @@ function initVersionSwitcher(current) {
 
   document.addEventListener('pointerdown', (e) => {
     fired = false;
+    suppressUntil = 0;
     if (sheet || !e.isPrimary || e.button > 0 || isField(e.target)) return;
     start = { x: e.clientX, y: e.clientY };
     // anello che si riempie: fa capire che sta per aprirsi qualcosa (compare dopo un attimo, non a ogni tap)
@@ -1080,7 +1085,6 @@ function initVersionSwitcher(current) {
     setTimeout(() => { if (ring === r) document.body.appendChild(r); }, 120);
     timer = setTimeout(() => {
       fired = true;
-      suppressUntil = Date.now() + 1000;
       cancel();
       if (navigator.vibrate) navigator.vibrate(10);
       open();
@@ -1091,13 +1095,17 @@ function initVersionSwitcher(current) {
     if (!start) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_TOLERANCE) cancel();
   }, true);
-  document.addEventListener('pointerup', cancel, true);
-  document.addEventListener('pointercancel', cancel, true);
+  const release = () => {
+    if (fired) { fired = false; suppressUntil = Date.now() + 400; }
+    cancel();
+  };
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
   window.addEventListener('blur', cancel);
 
   // il dito che si stacca dopo il long press non deve selezionare l'opzione sotto, né una riga della sheet appena aperta
   document.addEventListener('click', (e) => {
-    if (fired || Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); fired = false; suppressUntil = 0; }
+    if (fired || Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); suppressUntil = 0; }
   }, true);
   // Android apre il menu contestuale sul long press
   document.addEventListener('contextmenu', (e) => { if (!isField(e.target)) e.preventDefault(); }, true);

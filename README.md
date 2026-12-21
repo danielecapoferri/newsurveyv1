@@ -3,7 +3,7 @@
 **Link pubblico (GitHub Pages):** https://danielecapoferri.github.io/newsurveyv1/ · repo: https://github.com/danielecapoferri/newsurveyv1 (pubblica)
 
 **Versioni online:**
-- v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola)
+- v1: https://danielecapoferri.github.io/newsurveyv1/ (titolo che compare parola per parola; dal 2026-12-21 anche box città e dati anagrafici come la v1.2, impostati nell'export di default di `js/flows/base.js`)
 - v1.1: https://danielecapoferri.github.io/newsurveyv1/v1.1/ (uguale alla v1, il titolo compare intero prima degli altri elementi)
 - v1.2: https://danielecapoferri.github.io/newsurveyv1/v1.2/ (Figma del 2026-12-18: titolo come la v1.1, box città con animazione dei volti, nuovi testi e box agevolazioni nei dati anagrafici, schermata "Cosa ottieni con la stima" per fase)
 - v2: https://danielecapoferri.github.io/newsurveyv2/ (repo separata newsurveyv2, pubblicata dalla cartella `../sito-v2/` che `build.py` aggiorna; Figma 15469:26211: mascotte Immo in un cerchio accanto al titolo in ogni step, ferma per ora; nuovo passaggio tra step con il cerchio fermo e i contenuti a cascata; sirena vettoriale animata nel chip del 100%; finale senza loader)

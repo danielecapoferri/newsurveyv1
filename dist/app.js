@@ -988,6 +988,7 @@ const MOVE_TOLERANCE = 10; // px: oltre, è uno scroll e non un long press
 
 const PROD = 'https://danielecapoferri.github.io';
 const VERSIONS = [
+  { id: 'newsurvey', name: 'newsurvey', desc: 'Base v0', prod: `${PROD}/newsurvey/`, local: '/', group: -1 },
   { id: 'v0', name: 'v0', desc: 'Header con logo', prod: `${PROD}/newsurveyv1/v0/`, local: '/v0/', group: 0 },
   { id: 'base', name: 'v1', desc: 'Testo digitato', prod: `${PROD}/newsurveyv1/`, local: '/' },
   { id: 'v1-1', name: 'v1.1', desc: 'Testo normale', prod: `${PROD}/newsurveyv1/v1.1/`, local: '/v1.1/' },

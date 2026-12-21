@@ -52,7 +52,7 @@ export default (copy = {}) => (ctx) => {
 
 // v2 (Figma 15469:32526): cuore + testo, con i cuoricini in loop che salgono da dietro il cuore.
 // Cuori con lo stesso ritmo di "Social proof / Cuori più bassi" (15567:72695): 13,9 s, 2-3 visibili.
-function usersProof(text) {
+export function usersProof(text) {
   const hearts = h('div', { class: 'up-hearts', 'aria-hidden': 'true' },
     ['a', 'b', 'c', 'd', 'e'].map((k) => h('img', { class: `sp-heart up-heart ${k}`, src: asset(`assets/img/cuori-v2/${k}.svg`), alt: '', draggable: false })));
   return h('div', { class: 'users-proof' },
